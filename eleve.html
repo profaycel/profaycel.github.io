@@ -15,6 +15,17 @@
     <link rel="stylesheet" href="style.css?v=19">
     <link rel="stylesheet" href="honneur.css?v=4">
     <link rel="stylesheet" href="avis.css?v=1">
+    <style>
+        .promo-livre { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; padding: 16px; border-radius: 22px; color: #fff;
+            background: radial-gradient(circle at 10% 10%, rgba(249, 199, 79, .25), transparent 45%), #0c2548; box-shadow: 0 14px 30px rgba(12, 37, 72, .3); }
+        .promo-livre[hidden] { display: none; }
+        .promo-livre img { flex: 0 0 auto; width: 96px; height: auto; border-radius: 8px; box-shadow: 0 10px 20px rgba(0, 0, 0, .35); }
+        .promo-livre-texte { display: grid; gap: 6px; min-width: 0; }
+        .promo-livre-badge { justify-self: start; padding: 3px 10px; border-radius: 99px; background: #f9c74f; color: #0c2548; font-weight: 900; font-size: .8rem; }
+        .promo-livre-texte strong { font-size: 1.15rem; line-height: 1.3; }
+        .promo-livre-texte small { opacity: .9; }
+        .promo-livre-btn { justify-self: start; margin-top: 4px; padding: 10px 18px; border-radius: 12px; background: #f9c74f; color: #0c2548; font-weight: 900; text-decoration: none; }
+    </style>
     <meta name="robots" content="noindex">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2563eb">
@@ -111,6 +122,20 @@
 
                     <span id="eleve-statut" hidden>...</span>
 
+                </div>
+
+
+
+                <!-- NOUVEAU LIVRE DU 2ème TRIMESTRE (livres-promo.js : couverture du niveau de l'élève) -->
+
+                <div class="promo-livre" id="promo-livre" hidden>
+                    <img src="img/livre-t2-7.webp" alt="Le petit ingénieur en mathématiques" width="600" height="849">
+                    <div class="promo-livre-texte">
+                        <span class="promo-livre-badge">🆕 Nouveau · 2ème trimestre</span>
+                        <strong>Le petit ingénieur en mathématiques</strong>
+                        <small>Leçons, exercices, devoirs de contrôle et de synthèse, avec corrigés</small>
+                        <a class="promo-livre-btn" href="index.html#livres-t2">🛒 Commander le livre</a>
+                    </div>
                 </div>
 
 
@@ -370,6 +395,7 @@
     <script src="script.js?v=40"></script>
     <script src="messages.js?v=2"></script>
     <script src="avis.js?v=1"></script>
+    <script src="livres-promo.js?v=1"></script>
 
 </body>
 

@@ -149,6 +149,13 @@
 
     }
 
+    // Lien direct depuis l'espace élève : index.html?commande=7 ouvre la fenêtre avec ce livre
+    const demande = new URLSearchParams(window.location.search).get("commande");
+
+    if (demande && qte[demande] !== undefined) {
+        ouvrir(demande);
+    }
+
     form.addEventListener("submit", async function (e) {
 
         e.preventDefault();

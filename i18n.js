@@ -524,6 +524,8 @@
         "Le petit ingénieur — 9ème année, 2ème trimestre": "كتاب المهندس الصغير — التاسعة أساسي، الثلاثي الثاني",
         "🛒 Commander le livre": "🛒 اطلب الكتاب",
         "Leçons": "دروس",
+        "Le petit ingénieur en mathématiques": "كتاب المهندس الصغير في الرياضيات",
+        "Leçons, exercices, devoirs de contrôle et de synthèse, avec corrigés": "دروس، تمارين، فروض مراقبة وفروض تأليفية، مع الإصلاح",
         "Devoirs de contrôle n°3 et n°4": "فروض المراقبة الثالث والرابع",
         "Devoirs de synthèse du 2ème trimestre": "فروض تأليفية للثلاثي الثاني",
         "Avec corrigés": "مع الإصلاح",
