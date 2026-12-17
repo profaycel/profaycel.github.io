@@ -12,7 +12,7 @@
         content="Professeur Faycel Khlifi (الأستاذ فيصل الخليفي) : cours de mathématiques et de technologie en salle et à distance, 7ème, 8ème, 9ème année de base et 1ère secondaire. دروس رياضيات وتكنولوجيا حضورية وعن بعد.">
 
     <link rel="stylesheet" href="style.css?v=19">
-    <link rel="stylesheet" href="home.css?v=14">
+    <link rel="stylesheet" href="home.css?v=15">
     <link rel="stylesheet" href="honneur.css?v=3">
     <link rel="canonical" href="https://profaycel.github.io/">
     <meta name="keywords" content="Profaycel, Faycel Khlifi, فيصل الخليفي, الأستاذ فيصل, cours maths Tunisie, cours à distance, رياضيات, تكنولوجيا, دروس خصوصية, 7 أساسي, 8 أساسي, 9 أساسي">
@@ -95,6 +95,140 @@
 
 
     <main>
+
+
+        <!-- =================================================
+             NOUVEAUX LIVRES (2ème trimestre) + commande
+        ================================================== -->
+
+        <section class="hm-promo" id="livres-t2">
+
+            <div class="container">
+
+                <div class="hm-promo-head">
+                    <span class="hm-promo-badge">🆕 Nouveau · 2ème trimestre</span>
+                    <h2 class="hm-promo-titre">Le petit ingénieur en mathématiques</h2>
+                    <p class="hm-promo-sous">2ème trimestre · Édition 2027 · Conforme aux programmes officiels</p>
+                </div>
+
+                <div class="hm-promo-books">
+                    <article class="hm-promo-book">
+                        <span class="hm-promo-num">7</span>
+                        <img src="img/livre-t2-7.webp" alt="Le petit ingénieur — 7ème année, 2ème trimestre" width="600" height="849">
+                        <h3>7ème année de base</h3>
+                        <button type="button" class="hm-promo-btn" data-commande="7">🛒 Commander le livre</button>
+                    </article>
+                    <article class="hm-promo-book">
+                        <span class="hm-promo-num">8</span>
+                        <img src="img/livre-t2-8.webp" alt="Le petit ingénieur — 8ème année, 2ème trimestre" width="600" height="849" loading="lazy">
+                        <h3>8ème année de base</h3>
+                        <button type="button" class="hm-promo-btn" data-commande="8">🛒 Commander le livre</button>
+                    </article>
+                    <article class="hm-promo-book">
+                        <span class="hm-promo-num">9</span>
+                        <img src="img/livre-t2-9.webp" alt="Le petit ingénieur — 9ème année, 2ème trimestre" width="600" height="849" loading="lazy">
+                        <h3>9ème année de base</h3>
+                        <button type="button" class="hm-promo-btn" data-commande="9">🛒 Commander le livre</button>
+                    </article>
+                </div>
+
+                <ul class="hm-promo-contenu">
+                    <li>Leçons</li>
+                    <li>Exercices</li>
+                    <li>Devoirs de contrôle n°3 et n°4</li>
+                    <li>Devoirs de synthèse du 2ème trimestre</li>
+                    <li>Avec corrigés</li>
+                </ul>
+
+                <p class="hm-promo-poste">📦 Commandez en ligne, recevez le livre par la poste.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Fenêtre de commande (commande.js) -->
+
+        <div class="modal-overlay cmd-overlay" id="cmd-modal" role="dialog" aria-modal="true" aria-labelledby="cmd-titre">
+
+            <div class="modal-box cmd-box">
+
+                <div class="modal-header">
+                    <h2 id="cmd-titre">🛒 Commander le livre</h2>
+                    <button type="button" class="modal-close" id="cmd-fermer" aria-label="Fermer">✕</button>
+                </div>
+
+                <form id="cmd-form" class="cmd-form" novalidate>
+
+                    <fieldset class="cmd-livres">
+                        <legend>Quel livre ? (2ème trimestre)</legend>
+                        <div class="cmd-livre"><span>7ème année de base</span><div class="cmd-qte"><button type="button" data-moins="7" aria-label="Moins">−</button><output id="cmd-q7">0</output><button type="button" data-plus="7" aria-label="Plus">+</button></div></div>
+                        <div class="cmd-livre"><span>8ème année de base</span><div class="cmd-qte"><button type="button" data-moins="8" aria-label="Moins">−</button><output id="cmd-q8">0</output><button type="button" data-plus="8" aria-label="Plus">+</button></div></div>
+                        <div class="cmd-livre"><span>9ème année de base</span><div class="cmd-qte"><button type="button" data-moins="9" aria-label="Moins">−</button><output id="cmd-q9">0</output><button type="button" data-plus="9" aria-label="Plus">+</button></div></div>
+                    </fieldset>
+
+                    <div class="cmd-ligne">
+                        <label>Prénom <input name="prenom" required maxlength="60" autocomplete="given-name" dir="auto"></label>
+                        <label>Nom <input name="nom" required maxlength="60" autocomplete="family-name" dir="auto"></label>
+                    </div>
+
+                    <label>Numéro de téléphone <input name="telephone" required type="tel" inputmode="tel" maxlength="16" autocomplete="tel" dir="ltr" placeholder="97 699 271"></label>
+
+                    <div class="cmd-ligne">
+                        <label>Gouvernorat
+                            <select name="gouvernorat" required>
+                                <option value="">-- Choisir --</option>
+                                <option value="تونس">تونس</option>
+                                <option value="أريانة">أريانة</option>
+                                <option value="بن عروس">بن عروس</option>
+                                <option value="منوبة">منوبة</option>
+                                <option value="نابل">نابل</option>
+                                <option value="زغوان">زغوان</option>
+                                <option value="بنزرت">بنزرت</option>
+                                <option value="باجة">باجة</option>
+                                <option value="جندوبة">جندوبة</option>
+                                <option value="الكاف">الكاف</option>
+                                <option value="سليانة">سليانة</option>
+                                <option value="سوسة">سوسة</option>
+                                <option value="المنستير">المنستير</option>
+                                <option value="المهدية">المهدية</option>
+                                <option value="صفاقس">صفاقس</option>
+                                <option value="القيروان">القيروان</option>
+                                <option value="القصرين">القصرين</option>
+                                <option value="سيدي بوزيد">سيدي بوزيد</option>
+                                <option value="قابس">قابس</option>
+                                <option value="مدنين">مدنين</option>
+                                <option value="تطاوين">تطاوين</option>
+                                <option value="قفصة">قفصة</option>
+                                <option value="توزر">توزر</option>
+                                <option value="قبلي">قبلي</option>
+                            </select>
+                        </label>
+                        <label>Ville / délégation <input name="ville" required maxlength="60" autocomplete="address-level2" dir="auto"></label>
+                    </div>
+
+                    <label>Adresse (rue, numéro, cité…) <input name="adresse" required maxlength="200" autocomplete="street-address" dir="auto"></label>
+
+                    <label class="cmd-cp">Code postal <input name="code_postal" required inputmode="numeric" maxlength="4" autocomplete="postal-code" dir="ltr" placeholder="3000"></label>
+
+                    <label>Remarque (facultatif) <textarea name="remarque" maxlength="500" rows="2" dir="auto"></textarea></label>
+
+                    <p class="cmd-info">Le professeur vous appelle pour confirmer la commande avant l'envoi.</p>
+
+                    <button type="submit" class="hm-promo-btn cmd-envoyer" id="cmd-envoyer">✅ Envoyer la commande</button>
+
+                </form>
+
+                <div class="cmd-merci" id="cmd-merci" hidden>
+                    <div class="cmd-merci-ic">✅</div>
+                    <h3>Commande reçue, merci !</h3>
+                    <p>Le professeur vous appelle bientôt pour confirmer, puis le livre part par la poste.</p>
+                    <button type="button" class="hm-promo-btn" id="cmd-ok">OK</button>
+                </div>
+
+            </div>
+
+        </div>
 
 
         <!-- =================================================
@@ -446,9 +580,10 @@
 
 
     <script src="honneur.js?v=1"></script>
-    <script src="i18n.js?v=20"></script>
-    <script src="script.js?v=39"></script>
-    <script src="acces.js?v=1"></script>
+    <script src="i18n.js?v=21"></script>
+    <script src="script.js?v=40"></script>
+    <script src="acces.js?v=2"></script>
+    <script src="commande.js?v=1"></script>
 
 </body>
 

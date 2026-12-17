@@ -1976,3 +1976,79 @@ end;
 $$;
 revoke all on function public.changer_niveau(text) from public, anon;
 grant execute on function public.changer_niveau(text) to authenticated;
+
+-- =====================================================
+-- 19. COMMANDES DE LIVRES « كتاب المهندس الصغير » (17/12/2026)
+-- Formulaire public « اطلب الكتاب » de l'accueil (commande.js) → envoi seulement (anon / connecté) ;
+-- lecture, changement de statut et suppression : administrateur (page commandes-admin.html).
+-- Pas de prix (le professeur confirme par téléphone). Envoi par la poste : adresse complète obligatoire.
+-- Anti-spam : 3 commandes par numéro et par jour, 40 par heure. Texte nettoyé de < > " `.
+-- =====================================================
+create table if not exists public.commandes_livres (
+    id          bigint generated always as identity primary key,
+    prenom      text not null check (char_length(btrim(prenom)) between 2 and 60),
+    nom         text not null check (char_length(btrim(nom)) between 2 and 60),
+    telephone   text not null check (telephone ~ '^\+?[0-9]{8,15}$'),
+    gouvernorat text not null check (char_length(btrim(gouvernorat)) between 2 and 60),
+    ville       text not null check (char_length(btrim(ville)) between 2 and 60),
+    adresse     text not null check (char_length(btrim(adresse)) between 4 and 200),
+    code_postal text not null check (code_postal ~ '^[0-9]{4}$'),
+    qte_7       smallint not null default 0 check (qte_7 between 0 and 20),
+    qte_8       smallint not null default 0 check (qte_8 between 0 and 20),
+    qte_9       smallint not null default 0 check (qte_9 between 0 and 20),
+    remarque    text check (remarque is null or char_length(remarque) <= 500),
+    edition     text not null default 'T2-2027' check (edition = 'T2-2027'),
+    statut      text not null default 'nouvelle' check (statut in ('nouvelle', 'confirmee', 'envoyee', 'annulee')),
+    created_at  timestamptz not null default now(),
+    check (qte_7 + qte_8 + qte_9 >= 1)
+);
+
+alter table public.commandes_livres enable row level security;
+
+drop policy if exists commandes_envoi on public.commandes_livres;
+create policy commandes_envoi on public.commandes_livres for insert to anon, authenticated
+    with check (statut = 'nouvelle');
+drop policy if exists commandes_lecture on public.commandes_livres;
+create policy commandes_lecture on public.commandes_livres for select to authenticated using ((select public.is_admin()));
+drop policy if exists commandes_modif on public.commandes_livres;
+create policy commandes_modif on public.commandes_livres for update to authenticated
+    using ((select public.is_admin())) with check ((select public.is_admin()));
+drop policy if exists commandes_suppr on public.commandes_livres;
+create policy commandes_suppr on public.commandes_livres for delete to authenticated using ((select public.is_admin()));
+
+revoke all on public.commandes_livres from anon;
+grant insert on public.commandes_livres to anon;
+grant select, insert, update, delete on public.commandes_livres to authenticated;
+
+create or replace function prive.controler_commande()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    new.prenom      := regexp_replace(new.prenom,      '[<>"`]', '', 'g');
+    new.nom         := regexp_replace(new.nom,         '[<>"`]', '', 'g');
+    new.gouvernorat := regexp_replace(new.gouvernorat, '[<>"`]', '', 'g');
+    new.ville       := regexp_replace(new.ville,       '[<>"`]', '', 'g');
+    new.adresse     := regexp_replace(new.adresse,     '[<>"`]', '', 'g');
+    new.remarque    := regexp_replace(new.remarque,    '[<>"`]', '', 'g');
+    if tg_op = 'INSERT' then
+        if (select count(*) from public.commandes_livres
+             where telephone = new.telephone and created_at > now() - interval '1 day') >= 3 then
+            raise exception 'Trop de commandes avec ce numéro. Réessayez demain.';
+        end if;
+        if (select count(*) from public.commandes_livres
+             where created_at > now() - interval '1 hour') >= 40 then
+            raise exception 'Trop de commandes en ce moment. Réessayez dans une heure.';
+        end if;
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.controler_commande() from public, anon, authenticated;
+drop trigger if exists commandes_a_controler on public.commandes_livres;
+create trigger commandes_a_controler before insert or update on public.commandes_livres
+    for each row execute function prive.controler_commande();
+
+create index if not exists commandes_livres_created_idx on public.commandes_livres (created_at desc);

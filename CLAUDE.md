@@ -30,10 +30,16 @@
     `eleve.html`, l'écran « Complète ton profil » (nom + niveau, fonction `completer_profil`) s'affiche une seule fois.
   - **Inscription par Google seulement (23/11/2026)** : `register.html` n'a plus de formulaire (email / mot de passe) : un seul bouton « S'inscrire avec Google »
     (le rôle `eleve` est mémorisé dans un `select#role` caché). La connexion par email + mot de passe reste dans `login.html` (anciens comptes, parents).
-  - **Déjà inscrit (23/11/2026)** : `acces.js` (index.html et register.html). Une personne connectée voit sur l'accueil un grand « فضائي » (Mon espace) à la place de
-    « التسجيل », et `register.html` l'envoie directement dans son espace. L'appareil mémorise `localStorage` « profaycel_deja_inscrit » dès qu'une session existe :
+  - **Déjà inscrit (23/11/2026)** : `acces.js` (index.html et register.html). Une personne connectée ne voit plus le bloc « التسجيل » de l'accueil (depuis le 17/12/2026, plus de grand « فضائي » non plus), et `register.html` l'envoie directement dans son espace. L'appareil mémorise `localStorage` « profaycel_deja_inscrit » dès qu'une session existe :
     sans session mais avec ce repère, l'accueil propose « Se connecter » (pas d'inscription) et `script.js` cache « Inscription » / « S'inscrire » dans la barre du haut.
     La session Supabase est gardée (`persistSession`, `autoRefreshToken` explicites dans `supabase.js`).
+  - **Nouveaux livres du 2ème trimestre + commande (17/12/2026)** : tout en haut de l'accueil (avant le bloc « التسجيل »), section `#livres-t2`
+    (`.hm-promo` dans `home.css`) avec les couvertures `img/livre-t2-7|8|9.webp` (« كتاب المهندس الصغير », طبعة 2027) et un bouton « اطلب الكتاب »
+    par livre. Le bouton ouvre la fenêtre `#cmd-modal` (`commande.js`) : quantités 7/8/9, prénom, nom, téléphone, gouvernorat, ville, adresse,
+    code postal, remarque → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Pas de prix
+    (le professeur appelle pour confirmer). Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`).
+  - Une personne déjà inscrite (session ou repère « profaycel_deja_inscrit ») ne voit plus du tout le bloc rouge « التسجيل » / « فضائي » de
+    l'accueil (`acces.js` le retire) ; « Mon espace » reste dans la barre du haut.
 - Élève : `eleve.html` (séances, documents par matière → trimestre, série + correction)
 - Tableau d'honneur hebdomadaire (31/10/2026) : `honneur.js` + `honneur.css`, affiché dans la section `#honneur` de `index.html`
   (public, sans connexion) et en haut de `parcours/index.html` (« لوحة الشرف », onglet du niveau de l'élève). Il montre les 3 premiers
