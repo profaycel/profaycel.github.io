@@ -19,8 +19,8 @@
 
 - Public : `index.html` (accueil), `register.html`, `login.html`, `confidentialite.html`,
   `inscription-enfant.html` (demande d'inscription aux **cours privés payants à distance**, 60 DT par mois ; le formulaire
-  demande aussi le gouvernorat (obligatoire) et la ville ; il n'est plus proposé dans l'accueil ni dans `eleve.html` : seulement
-  par le lien discret « 💰 Cours payants » dans le menu du haut de chaque page publique ; bouton « ✅ Accepter » dans
+  demande aussi le gouvernorat (obligatoire) et la ville ; proposé par la carte « Cours à distance » de l'accueil (depuis le 17/12/2026) et
+  par le lien « 💰 Cours payants » dans le menu du haut de chaque page publique ; bouton « ✅ Accepter » dans
   « 📩 Demandes » qui complète la fiche élève trouvée par l'email (et met `date_debut`) → table `demandes_inscription`
   (colonnes `gouvernorat`, `ville`), visible dans l'onglet « 📩 Demandes » de `eleves.html` ; un élève accepté passe dans l'onglet
   « 💰 Payants » de `eleves.html` (= élèves à distance avec `date_debut`) et sort de « 💻 À distance », qui ne garde que les inscrits libres)
@@ -30,7 +30,7 @@
     `eleve.html`, l'écran « Complète ton profil » (nom + niveau, fonction `completer_profil`) s'affiche une seule fois.
   - **Inscription par Google seulement (23/11/2026)** : `register.html` n'a plus de formulaire (email / mot de passe) : un seul bouton « S'inscrire avec Google »
     (le rôle `eleve` est mémorisé dans un `select#role` caché). La connexion par email + mot de passe reste dans `login.html` (anciens comptes, parents).
-  - **Déjà inscrit (23/11/2026)** : `acces.js` (index.html et register.html). Une personne connectée ne voit plus le bloc « التسجيل » de l'accueil (depuis le 17/12/2026, plus de grand « فضائي » non plus), et `register.html` l'envoie directement dans son espace. L'appareil mémorise `localStorage` « profaycel_deja_inscrit » dès qu'une session existe :
+  - **Déjà inscrit (23/11/2026)** : `acces.js` (index.html et register.html). Une personne connectée voit sur l'accueil un grand « فضائي » (Mon espace) à la place de « التسجيل », et `register.html` l'envoie directement dans son espace. L'appareil mémorise `localStorage` « profaycel_deja_inscrit » dès qu'une session existe :
     sans session mais avec ce repère, l'accueil propose « Se connecter » (pas d'inscription) et `script.js` cache « Inscription » / « S'inscrire » dans la barre du haut.
     La session Supabase est gardée (`persistSession`, `autoRefreshToken` explicites dans `supabase.js`).
   - **Nouveaux livres du 2ème trimestre + commande (17/12/2026)** : tout en haut de l'accueil (avant le bloc « التسجيل »), section `#livres-t2`
@@ -39,8 +39,12 @@
     code postal, remarque (aussi ouverte directement par `index.html?commande=7|8|9` ; l'espace élève `eleve.html` montre une carte
     `#promo-livre` avec la couverture du niveau de l'élève, `livres-promo.js`, qui renvoie vers ce lien) → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Pas de prix
     (le professeur appelle pour confirmer). Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`).
-  - Une personne déjà inscrite (session ou repère « profaycel_deja_inscrit ») ne voit plus du tout le bloc rouge « التسجيل » / « فضائي » de
-    l'accueil (`acces.js` le retire) ; « Mon espace » reste dans la barre du haut.
+  - **Ordre de l'accueil (17/12/2026, demande de Faycel)** : 1) bloc rouge « التسجيل » (nouveau) ou « فضائي » (déjà inscrit, `acces.js`),
+    2) les nouveaux livres `#livres-t2`, 3) le reste. Carte « Espace élève » (`#hm-btn-espace-eleve`) : « Créer mon compte » pour un nouveau,
+    « Mon espace » si connecté, « Se connecter » si déjà inscrit sur l'appareil (`acces.js`). Carte « Cours à distance » : prix « 60 DT par mois »
+    en grand en haut (`.hm-space-prix`) et bouton « 📩 Demande d'inscription » → `inscription-enfant.html`.
+    Section « Mes livres » (`#livres`, anciens livres) : grille de 3 couvertures sans bouton de commande (`.hm-books-archive`) ; seuls les livres
+    du 2ème trimestre se commandent (lien vers `#livres-t2`).
 - Élève : `eleve.html` (séances, documents par matière → trimestre, série + correction)
 - Tableau d'honneur hebdomadaire (31/10/2026) : `honneur.js` + `honneur.css`, affiché dans la section `#honneur` de `index.html`
   (public, sans connexion) et en haut de `parcours/index.html` (« لوحة الشرف », onglet du niveau de l'élève). Il montre les 3 premiers
