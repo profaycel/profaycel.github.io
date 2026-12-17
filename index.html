@@ -12,7 +12,7 @@
         content="Professeur Faycel Khlifi (الأستاذ فيصل الخليفي) : cours de mathématiques et de technologie en salle et à distance, 7ème, 8ème, 9ème année de base et 1ère secondaire. دروس رياضيات وتكنولوجيا حضورية وعن بعد.">
 
     <link rel="stylesheet" href="style.css?v=19">
-    <link rel="stylesheet" href="home.css?v=15">
+    <link rel="stylesheet" href="home.css?v=16">
     <link rel="stylesheet" href="honneur.css?v=3">
     <link rel="canonical" href="https://profaycel.github.io/">
     <meta name="keywords" content="Profaycel, Faycel Khlifi, فيصل الخليفي, الأستاذ فيصل, cours maths Tunisie, cours à distance, رياضيات, تكنولوجيا, دروس خصوصية, 7 أساسي, 8 أساسي, 9 أساسي">
@@ -95,6 +95,27 @@
 
 
     <main>
+
+
+        <!-- =================================================
+             INSCRIPTION (gros appel à l'action)
+        ================================================== -->
+
+        <section class="hm-inscrire" id="inscription">
+
+            <div class="container">
+
+                <h2 class="hm-inscrire-mot" lang="ar" dir="rtl" data-no-i18n>التسجيل</h2>
+
+                <p class="hm-inscrire-texte">Pour accéder aux séries, aux séances et aux cours interactifs, inscrivez-vous.</p>
+
+                <a class="hm-inscrire-btn" href="register.html"><b>✍️ Créer mon compte</b><span>Je choisis mon niveau après l'inscription</span></a>
+
+                <small class="hm-inscrire-deja">Déjà inscrit ? <a href="login.html">Se connecter</a></small>
+
+            </div>
+
+        </section>
 
 
         <!-- =================================================
@@ -232,27 +253,6 @@
 
 
         <!-- =================================================
-             INSCRIPTION (gros appel à l'action)
-        ================================================== -->
-
-        <section class="hm-inscrire" id="inscription">
-
-            <div class="container">
-
-                <h2 class="hm-inscrire-mot" lang="ar" dir="rtl" data-no-i18n>التسجيل</h2>
-
-                <p class="hm-inscrire-texte">Pour accéder aux séries, aux séances et aux cours interactifs, inscrivez-vous.</p>
-
-                <a class="hm-inscrire-btn" href="register.html"><b>✍️ Créer mon compte</b><span>Je choisis mon niveau après l'inscription</span></a>
-
-                <small class="hm-inscrire-deja">Déjà inscrit ? <a href="login.html">Se connecter</a></small>
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
              HERO
         ================================================== -->
 
@@ -370,18 +370,19 @@
                             <li>Les séries d'exercices de ton niveau</li>
                             <li>En salle ou à distance</li>
                         </ul>
-                        <a class="hm-btn" href="login.html">Connexion élève</a>
+                        <a class="hm-btn" href="register.html" id="hm-btn-espace-eleve">✍️ Créer mon compte</a>
                     </div>
 
                     <div class="hm-space hm-space-distance">
+                        <span class="hm-space-prix">60 DT par mois</span>
                         <div class="hm-space-ic">🎥</div>
                         <h3>Cours à distance</h3>
                         <ul>
-                            <li>Crée ton compte et choisis ton niveau</li>
+                            <li>Cours privés en direct avec le professeur</li>
                             <li>Séances en direct par vidéo</li>
                             <li>Sur téléphone ou ordinateur</li>
                         </ul>
-                        <a class="hm-btn" href="register.html">Créer mon compte</a>
+                        <a class="hm-btn" href="inscription-enfant.html">📩 Demande d'inscription</a>
                     </div>
 
                 </div>
@@ -422,21 +423,18 @@
                 <h2>La série « Le petit ingénieur en mathématiques »</h2>
                 <p class="hm-lead">Recueil du professeur Faycel, avec corrigés, pour la 7ème, la 8ème et la 9ème année de base.</p>
 
-                <div class="hm-books">
+                <div class="hm-books hm-books-archive">
                     <div class="hm-book">
                         <img src="img/livre-7.webp" alt="Le petit ingénieur en mathématiques — 7ème année" loading="lazy" width="500" height="708">
                         <h3>7ème année de base</h3>
-                        <a class="hm-btn hm-btn-wa" data-wa="livre7" href="https://wa.me/21697699271" target="_blank" rel="noopener">🛒 Commander</a>
                     </div>
                     <div class="hm-book">
                         <img src="img/livre-8.webp" alt="Le petit ingénieur en mathématiques — 8ème année" loading="lazy" width="500" height="708">
                         <h3>8ème année de base</h3>
-                        <a class="hm-btn hm-btn-wa" data-wa="livre8" href="https://wa.me/21697699271" target="_blank" rel="noopener">🛒 Commander</a>
                     </div>
                     <div class="hm-book">
                         <img src="img/livre-9.webp" alt="Le petit ingénieur en mathématiques — 9ème année" loading="lazy" width="500" height="708">
                         <h3>9ème année de base</h3>
-                        <a class="hm-btn hm-btn-wa" data-wa="livre9" href="https://wa.me/21697699271" target="_blank" rel="noopener">🛒 Commander</a>
                     </div>
                 </div>
 
@@ -450,6 +448,8 @@
                 </ul>
 
                 <p class="hm-cities">Modèles : Sfax · Gabès · Mégrine · Ali Trad · Siliana · Lac · Le Kef</p>
+
+                <a class="hm-books-nouveau" href="#livres-t2">📦 À commander : les nouveaux livres du 2ème trimestre</a>
 
             </div>
 
@@ -580,9 +580,9 @@
 
 
     <script src="honneur.js?v=1"></script>
-    <script src="i18n.js?v=21"></script>
+    <script src="i18n.js?v=22"></script>
     <script src="script.js?v=40"></script>
-    <script src="acces.js?v=2"></script>
+    <script src="acces.js?v=3"></script>
     <script src="commande.js?v=2"></script>
 
 </body>

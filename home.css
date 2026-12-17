@@ -1168,3 +1168,63 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------- Cours à distance : prix bien visible (17/12/2026) ---------- */
+
+.hm-space-prix {
+    align-self: stretch;
+    margin: -8px -8px 6px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--hm-green, #16a34a);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 0.01em;
+}
+
+/* ---------- Mes livres (anciens) : grille rangée, sans commande ---------- */
+
+.hm-books-archive {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 820px;
+    margin-inline: auto;
+}
+
+.hm-books-archive .hm-book img,
+.hm-books-archive .hm-book:nth-child(2) img,
+.hm-books-archive .hm-book:hover img {
+    max-width: 220px;
+    transform: none;
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.18);
+}
+
+.hm-books-archive .hm-book h3 {
+    margin-top: 4px;
+    font-size: 1rem;
+}
+
+.hm-books-nouveau {
+    display: table;
+    margin: 22px auto 0;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: #0c2548;
+    color: #f9c74f;
+    font-weight: 900;
+    text-align: center;
+}
+
+@media (max-width: 760px) {
+    .hm-books.hm-books-archive {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .hm-books-archive .hm-book h3 {
+        font-size: 0.85rem;
+    }
+}
