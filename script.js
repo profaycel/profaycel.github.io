@@ -1424,7 +1424,8 @@ document.addEventListener("DOMContentLoaded", function () {
         "documents-admin.html": ["admin"],
         "parcours-admin.html": ["admin"],
         "annonces-admin.html": ["admin"],
-        "qcm-admin.html": ["admin"]
+        "qcm-admin.html": ["admin"],
+        "commandes-admin.html": ["admin"]
 
     };
 

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Commandes de livres | Profaycel</title>
+
+    <link rel="stylesheet" href="style.css?v=19">
+    <meta name="robots" content="noindex">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <style>
+        .cm-resume { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 4px; }
+        .cm-resume div { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
+        .cm-resume b { display: block; font-size: 1.5rem; color: #0c2548; }
+        .cm-filtres { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .cm-filtres button { padding: 7px 14px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+        .cm-filtres button.on { background: #0c2548; color: #fff; border-color: #0c2548; }
+        .cm-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin: 10px 0; background: #fff; overflow-wrap: anywhere; }
+        .cm-item.annulee, .cm-item.envoyee { opacity: .7; background: #f8fafc; }
+        .cm-item h3 { margin: 0 0 4px; }
+        .cm-livres { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .cm-tag { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #eff6ff; color: #1e40af; }
+        .cm-tag.livre { background: #fef3c7; color: #92400e; }
+        .cm-tag.nouvelle { background: #fee2e2; color: #b91c1c; }
+        .cm-tag.confirmee { background: #dbeafe; color: #1e40af; }
+        .cm-tag.envoyee { background: #dcfce7; color: #166534; }
+        .cm-tag.annulee { background: #f1f5f9; color: #64748b; }
+        .cm-adresse { color: #334155; margin: 4px 0; }
+        .cm-remarque { white-space: pre-line; color: #475569; font-style: italic; margin: 4px 0; }
+        .cm-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .cm-boutons a, .cm-boutons button { padding: 7px 12px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; cursor: pointer; color: inherit; text-decoration: none; }
+        .cm-boutons .danger { border-color: #fecaca; color: #b91c1c; }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container header-container">
+
+        <a href="index.html" class="logo">
+            Profaycel
+        </a>
+
+        <button
+            class="mobile-menu-button"
+            type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded="false">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+        <nav class="navigation">
+
+                <ul>
+                    <li><a href="admin.html">Tableau de bord</a></li>
+                    <li><a href="eleves.html">Élèves</a></li>
+                    <li><a href="parents.html">Parents</a></li>
+                    <li><a href="classes.html">Classes</a></li>
+                    <li><a href="seances-admin.html">Séances</a></li>
+                    <li><a href="presence-admin.html">Présence</a></li>
+                    <li><a href="documents-admin.html">Documents</a></li>
+                    <li><a href="parcours-admin.html">Parcours</a></li>
+                </ul>
+
+            </nav>
+
+        <div class="header-actions">
+
+            <a href="eleve.html" class="header-button">
+                Espace Élève
+            </a>
+
+            <a href="parent.html" class="header-button">
+                Espace Parent
+            </a>
+
+            <a href="admin.html" class="header-button">
+                Administration
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+<main>
+
+        <section class="student-dashboard-hero">
+
+            <div class="container">
+
+                <span class="section-label">
+                    ADMINISTRATION
+                </span>
+
+                <h1>
+                    Commandes de livres
+                </h1>
+
+                <p>
+                    Commandes envoyées depuis l'accueil (bouton « اطلب الكتاب ») pour « كتاب المهندس الصغير », 2ème trimestre, édition 2027.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="student-dashboard">
+
+            <div class="container">
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">À PRÉPARER</span>
+                    <h2>Livres à envoyer (commandes nouvelles et confirmées)</h2>
+
+                    <div class="cm-resume" id="cm-resume"></div>
+
+                </section>
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">COMMANDES</span>
+
+                    <div class="cm-filtres" id="cm-filtres">
+                        <button type="button" data-f="actives" class="on">À traiter</button>
+                        <button type="button" data-f="nouvelle">🆕 Nouvelles</button>
+                        <button type="button" data-f="confirmee">📞 Confirmées</button>
+                        <button type="button" data-f="envoyee">📦 Envoyées</button>
+                        <button type="button" data-f="annulee">✖ Annulées</button>
+                        <button type="button" data-f="toutes">Toutes</button>
+                    </div>
+
+                    <div id="cm-liste"><p>Chargement…</p></div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+<footer class="footer">
+
+        <div class="container">
+
+            <div class="footer-content">
+
+                <div>
+
+                    <a href="index.html" class="footer-logo">
+                        Profaycel
+                    </a>
+
+                    <p>
+                        Professeur Faycel Khlifi — Maths & Technologie
+                    </p>
+
+                </div>
+
+                <div class="footer-links">
+
+                    <a href="index.html">
+                        Accueil
+                    </a>
+
+                    <a href="index.html#contact">
+                        Contact
+                    </a>
+
+                    <a href="confidentialite.html">
+                        Politique de confidentialité
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <p>
+                    © 2026 Profaycel. Tous droits réservés.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+<script src="script.js?v=40"></script>
+<script>
+(function () {
+
+    const liste = document.getElementById("cm-liste");
+    const resume = document.getElementById("cm-resume");
+    let commandes = [];
+    let filtre = "actives";
+    const esc = echapperHtml;
+    const STATUTS = { nouvelle: "🆕 Nouvelle", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", annulee: "✖ Annulée" };
+    const active = c => c.statut === "nouvelle" || c.statut === "confirmee";
+
+    async function client() {
+        for (let i = 0; i < 100 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 100));
+        return window.supabaseClient;
+    }
+
+    async function charger() {
+        const sb = await client();
+        const { data, error } = await sb.from("commandes_livres").select("*").order("created_at", { ascending: false });
+        if (error) { console.error(error); liste.innerHTML = "<p>Erreur de chargement : " + esc(error.message) + "</p>"; return; }
+        commandes = data || [];
+        afficher();
+    }
+
+    function afficher() {
+        const actives = commandes.filter(active);
+        const somme = n => actives.reduce((s, c) => s + (c["qte_" + n] || 0), 0);
+        resume.innerHTML =
+            `<div><b>${actives.length}</b>commande(s)</div>` +
+            `<div><b>${somme(7)}</b>livre(s) 7ème</div>` +
+            `<div><b>${somme(8)}</b>livre(s) 8ème</div>` +
+            `<div><b>${somme(9)}</b>livre(s) 9ème</div>`;
+
+        const vues = commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
+        if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
+
+        liste.innerHTML = vues.map(c => {
+            const livres = [7, 8, 9].filter(n => c["qte_" + n] > 0)
+                .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n}ème</span>`).join("");
+            const tel = String(c.telephone || "");
+            const wa = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1");
+            return `<div class="cm-item ${esc(c.statut)}">
+                <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
+                <div class="cm-livres">${livres}
+                    <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>
+                    <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+                </div>
+                <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>
+                <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)} — <bdi>${esc(c.code_postal)}</bdi></div>
+                ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
+                <div class="cm-boutons">
+                    <a href="tel:${esc(tel)}">📞 Appeler</a>
+                    <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+                    <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
+                    ${c.statut !== "confirmee" ? `<button type="button" data-statut="confirmee" data-id="${c.id}">📞 Confirmée</button>` : ""}
+                    ${c.statut !== "envoyee" ? `<button type="button" data-statut="envoyee" data-id="${c.id}">📦 Envoyée</button>` : ""}
+                    ${c.statut !== "annulee" ? `<button type="button" data-statut="annulee" data-id="${c.id}">✖ Annuler</button>` : `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Rétablir</button>`}
+                    <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer</button>
+                </div>
+            </div>`;
+        }).join("");
+    }
+
+    document.getElementById("cm-filtres").addEventListener("click", function (e) {
+        const b = e.target.closest("button[data-f]"); if (!b) return;
+        filtre = b.dataset.f;
+        this.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        afficher();
+    });
+
+    liste.addEventListener("click", async function (e) {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.copier) {
+            const c = commandes.find(x => String(x.id) === b.dataset.copier); if (!c) return;
+            const texte = `${c.prenom} ${c.nom}\n${c.adresse}\n${c.code_postal} ${c.ville}، ${c.gouvernorat}\n${c.telephone}`;
+            try { await navigator.clipboard.writeText(texte); showToast("Adresse copiée ✅", "success"); }
+            catch (err) { prompt("Adresse :", texte); }
+            return;
+        }
+        const sb = await client();
+        let req;
+        if (b.dataset.statut) req = sb.from("commandes_livres").update({ statut: b.dataset.statut }).eq("id", b.dataset.id);
+        if (b.dataset.suppr) {
+            if (!confirm("Supprimer définitivement cette commande ?")) return;
+            req = sb.from("commandes_livres").delete().eq("id", b.dataset.suppr);
+        }
+        if (!req) return;
+        const { error } = await req;
+        if (error) { console.error(error); showToast(error.message, "error"); return; }
+        charger();
+    });
+
+    charger();
+
+})();
+</script>
+
+</body>
+</html>

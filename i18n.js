@@ -13,7 +13,7 @@
     const PAGES_ADMIN = [
         "admin.html", "eleves.html", "parents.html", "classes.html",
         "seances-admin.html", "presence-admin.html", "documents-admin.html",
-        "parcours-admin.html", "annonces-admin.html", "qcm-admin.html"
+        "parcours-admin.html", "annonces-admin.html", "qcm-admin.html", "commandes-admin.html"
     ];
 
     let page = window.location.pathname.split("/").pop() || "index.html";
@@ -514,6 +514,43 @@
         "Choisis la matière, puis le trimestre.": "اختر المادّة ثمّ الثلاثي.",
         "Bientôt": "قريبًا",
         "Autres matières": "بقية المواد",
+
+        // Nouveaux livres du 2ème trimestre + fenêtre de commande (commande.js)
+        "🆕 Nouveau · 2ème trimestre": "🆕 جديد · الثلاثي الثاني",
+        "Le petit ingénieur en mathématiques": "كتاب المهندس الصغير في الرياضيات",
+        "2ème trimestre · Édition 2027 · Conforme aux programmes officiels": "الثلاثي الثاني · طبعة 2027 · مطابق للبرامج الرسمية",
+        "Le petit ingénieur — 7ème année, 2ème trimestre": "كتاب المهندس الصغير — السابعة أساسي، الثلاثي الثاني",
+        "Le petit ingénieur — 8ème année, 2ème trimestre": "كتاب المهندس الصغير — الثامنة أساسي، الثلاثي الثاني",
+        "Le petit ingénieur — 9ème année, 2ème trimestre": "كتاب المهندس الصغير — التاسعة أساسي، الثلاثي الثاني",
+        "🛒 Commander le livre": "🛒 اطلب الكتاب",
+        "Leçons": "دروس",
+        "Devoirs de contrôle n°3 et n°4": "فروض المراقبة الثالث والرابع",
+        "Devoirs de synthèse du 2ème trimestre": "فروض تأليفية للثلاثي الثاني",
+        "Avec corrigés": "مع الإصلاح",
+        "📦 Commandez en ligne, recevez le livre par la poste.": "📦 اطلب الكتاب من هنا، ويصلك عبر البريد.",
+        "Quel livre ? (2ème trimestre)": "أيّ كتاب؟ (الثلاثي الثاني)",
+        "Moins": "أقل",
+        "Plus": "أكثر",
+        "Numéro de téléphone": "رقم الهاتف",
+        "Ville / délégation": "المدينة / المعتمدية",
+        "Adresse (rue, numéro, cité…)": "العنوان (النهج، الرقم، الحي…)",
+        "Code postal": "الترقيم البريدي",
+        "Remarque (facultatif)": "ملاحظة (اختياري)",
+        "Le professeur vous appelle pour confirmer la commande avant l'envoi.": "سيتّصل بك الأستاذ لتأكيد الطلب قبل الإرسال.",
+        "✅ Envoyer la commande": "✅ أرسل الطلب",
+        "Commande reçue, merci !": "تمّ تسجيل طلبك، شكرًا!",
+        "Le professeur vous appelle bientôt pour confirmer, puis le livre part par la poste.": "سيتّصل بك الأستاذ قريبًا للتأكيد، ثمّ يُرسَل الكتاب عبر البريد.",
+        "Choisissez au moins un livre.": "اختر كتابًا واحدًا على الأقل.",
+        "Écrivez le prénom.": "اكتب الاسم.",
+        "Écrivez le nom.": "اكتب اللقب.",
+        "Numéro de téléphone invalide (8 chiffres).": "رقم الهاتف غير صحيح (8 أرقام).",
+        "Écrivez la ville.": "اكتب المدينة.",
+        "Écrivez l'adresse complète.": "اكتب العنوان كاملًا.",
+        "Code postal invalide (4 chiffres).": "الترقيم البريدي غير صحيح (4 أرقام).",
+        "Connexion impossible. Réessayez dans un instant.": "تعذّر الاتصال. أعد المحاولة بعد لحظة.",
+        "Impossible d'envoyer la commande. Réessayez dans un instant.": "تعذّر إرسال الطلب. أعد المحاولة بعد لحظة.",
+        "Trop de commandes avec ce numéro. Réessayez demain.": "طلبات كثيرة بهذا الرقم. أعد المحاولة غدًا.",
+        "Trop de commandes en ce moment. Réessayez dans une heure.": "طلبات كثيرة في هذه اللحظة. أعد المحاولة بعد ساعة.",
 
         // Choix de la langue
         "Choisissez votre langue": "اختر لغتك"
