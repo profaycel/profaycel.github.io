@@ -2052,3 +2052,8 @@ create trigger commandes_a_controler before insert or update on public.commandes
     for each row execute function prive.controler_commande();
 
 create index if not exists commandes_livres_created_idx on public.commandes_livres (created_at desc);
+
+-- 19 bis (22/12/2026) : livre de 1ère année secondaire (2ème trimestre) — déjà appliqué
+alter table public.commandes_livres add column if not exists qte_1 smallint not null default 0 check (qte_1 between 0 and 20);
+alter table public.commandes_livres add constraint commandes_livres_total check (qte_7 + qte_8 + qte_9 + qte_1 >= 1);
+alter table public.commandes_livres drop constraint if exists commandes_livres_check;

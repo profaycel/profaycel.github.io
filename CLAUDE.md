@@ -34,7 +34,8 @@
     sans session mais avec ce repère, l'accueil propose « Se connecter » (pas d'inscription) et `script.js` cache « Inscription » / « S'inscrire » dans la barre du haut.
     La session Supabase est gardée (`persistSession`, `autoRefreshToken` explicites dans `supabase.js`).
   - **Nouveaux livres du 2ème trimestre + commande (17/12/2026)** : tout en haut de l'accueil (avant le bloc « التسجيل »), section `#livres-t2`
-    (`.hm-promo` dans `home.css`) avec les couvertures `img/livre-t2-7|8|9.webp` (« كتاب المهندس الصغير », طبعة 2027) et un bouton « اطلب الكتاب »
+    (`.hm-promo` dans `home.css`) avec les couvertures `img/livre-t2-7|8|9|1.webp` (« كتاب المهندس الصغير », طبعة 2027 ; `1` = 1ère année secondaire, ajouté le 22/12/2026,
+    colonne `qte_1`) et un bouton « اطلب الكتاب »
     par livre. Le bouton ouvre la fenêtre `#cmd-modal` (`commande.js`) : quantités 7/8/9, prénom, nom, téléphone, gouvernorat, ville, adresse,
     code postal, remarque (aussi ouverte directement par `index.html?commande=7|8|9` ; l'espace élève `eleve.html` montre une carte
     `#promo-livre` avec la couverture du niveau de l'élève, `livres-promo.js`, qui renvoie vers ce lien) → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Pas de prix

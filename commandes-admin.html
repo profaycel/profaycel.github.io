@@ -235,14 +235,15 @@
             `<div><b>${actives.length}</b>commande(s)</div>` +
             `<div><b>${somme(7)}</b>livre(s) 7ème</div>` +
             `<div><b>${somme(8)}</b>livre(s) 8ème</div>` +
-            `<div><b>${somme(9)}</b>livre(s) 9ème</div>`;
+            `<div><b>${somme(9)}</b>livre(s) 9ème</div>` +
+            `<div><b>${somme(1)}</b>livre(s) 1ère sec.</div>`;
 
         const vues = commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
         if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
 
         liste.innerHTML = vues.map(c => {
-            const livres = [7, 8, 9].filter(n => c["qte_" + n] > 0)
-                .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n}ème</span>`).join("");
+            const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
+                .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
             const tel = String(c.telephone || "");
             const wa = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1");
             return `<div class="cm-item ${esc(c.statut)}">

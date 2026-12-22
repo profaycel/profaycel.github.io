@@ -523,6 +523,7 @@
         "Le petit ingénieur — 8ème année, 2ème trimestre": "كتاب المهندس الصغير — الثامنة أساسي، الثلاثي الثاني",
         "Le petit ingénieur — 9ème année, 2ème trimestre": "كتاب المهندس الصغير — التاسعة أساسي، الثلاثي الثاني",
         "🛒 Commander le livre": "🛒 اطلب الكتاب",
+        "Le petit ingénieur — 1ère année secondaire, 2ème trimestre": "كتاب المهندس الصغير — الأولى ثانوي، الثلاثي الثاني",
         "Leçons": "دروس",
         "Créer mon compte": "أنشئ حسابي",
         "Cours privés en direct avec le professeur": "دروس خاصّة مباشرة مع الأستاذ",

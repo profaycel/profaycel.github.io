@@ -13,7 +13,7 @@
     const merci = document.getElementById("cmd-merci");
     const envoyer = document.getElementById("cmd-envoyer");
     const fieldset = form.querySelector(".cmd-livres");
-    const qte = { 7: 0, 8: 0, 9: 0 };
+    const qte = { 7: 0, 8: 0, 9: 0, 1: 0 };
     const t = function (texte) { return window.t ? window.t(texte) : texte; };
 
     function toast(message, type) {
@@ -25,7 +25,7 @@
     }
 
     function afficherQte() {
-        [7, 8, 9].forEach(function (n) {
+        [7, 8, 9, 1].forEach(function (n) {
             document.getElementById("cmd-q" + n).textContent = qte[n];
         });
     }
@@ -105,7 +105,7 @@
 
         const v = function (nom) { return (champ(nom).value || "").trim().replace(/\s+/g, " "); };
 
-        if (qte[7] + qte[8] + qte[9] < 1) {
+        if (qte[7] + qte[8] + qte[9] + qte[1] < 1) {
             return erreur(null, "Choisissez au moins un livre.");
         }
 
@@ -144,6 +144,7 @@
             qte_7: qte[7],
             qte_8: qte[8],
             qte_9: qte[9],
+            qte_1: qte[1],
             remarque: remarque || null
         };
 
@@ -187,7 +188,7 @@
         }
 
         form.reset();
-        qte[7] = qte[8] = qte[9] = 0;
+        qte[7] = qte[8] = qte[9] = qte[1] = 0;
         afficherQte();
         form.hidden = true;
         merci.hidden = false;
