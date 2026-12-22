@@ -884,9 +884,9 @@
 
 .hm-promo-books {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
-    max-width: 960px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1120px;
     margin: 30px auto 0;
 }
 
@@ -993,6 +993,13 @@
     margin: 22px 0 0;
     font-weight: 700;
     opacity: 0.95;
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+    .hm-promo-books {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 640px;
+    }
 }
 
 @media (max-width: 760px) {
