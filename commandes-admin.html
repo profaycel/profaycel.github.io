@@ -228,6 +228,20 @@
         afficher();
     }
 
+    // Message WhatsApp de confirmation, rempli avec la commande (texte validé par Faycel le 23/12/2026)
+    const NIVEAUX_AR = { 7: "السابعة أساسي", 8: "الثامنة أساسي", 9: "التاسعة أساسي", 1: "الأولى ثانوي" };
+
+    function messageConfirmation(c) {
+        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
+            .map(n => "📚 " + NIVEAUX_AR[n] + " × " + c["qte_" + n]).join("\n");
+        return "السلام عليكم " + c.prenom + " " + c.nom + "،\n" +
+            "معكم الأستاذ فيصل. وصلني طلبكم لكتاب «المهندس الصغير» للثلاثي الثاني:\n" +
+            livres + "\n" +
+            "📍 العنوان: " + c.adresse + "، " + c.ville + "، " + c.gouvernorat + "، " + c.code_postal + "\n\n" +
+            "الرجاء الرد بكلمة «نعم» لتأكيد الطلب، حتى أرسل لكم الكتاب بالبريد.\n" +
+            "شكرا لكم 🌷";
+    }
+
     function afficher() {
         const actives = commandes.filter(active);
         const somme = n => actives.reduce((s, c) => s + (c["qte_" + n] || 0), 0);
@@ -245,7 +259,7 @@
             const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
                 .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
             const tel = String(c.telephone || "");
-            const wa = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1");
+            const wa = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1") + "?text=" + encodeURIComponent(messageConfirmation(c));
             return `<div class="cm-item ${esc(c.statut)}">
                 <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
                 <div class="cm-livres">${livres}
