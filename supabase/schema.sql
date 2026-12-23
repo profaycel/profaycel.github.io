@@ -2057,3 +2057,26 @@ create index if not exists commandes_livres_created_idx on public.commandes_livr
 alter table public.commandes_livres add column if not exists qte_1 smallint not null default 0 check (qte_1 between 0 and 20);
 alter table public.commandes_livres add constraint commandes_livres_total check (qte_7 + qte_8 + qte_9 + qte_1 >= 1);
 alter table public.commandes_livres drop constraint if exists commandes_livres_check;
+
+-- =====================================================
+-- 20. LIVRES DES ÉLÈVES EN PRÉSENTIEL (23/12/2026) — déjà appliqué
+-- Livre remis en main propre : date de remise et date de paiement, une ligne par élève et par édition.
+-- Administrateur seulement (page livres-presentiel-admin.html). Pas de prix.
+-- =====================================================
+create table if not exists public.livres_presentiel (
+    eleve_id   bigint not null references public.eleves(id) on delete cascade,
+    edition    text not null default 'T2-2027' check (char_length(edition) between 2 and 20),
+    pris_le    date,
+    paye_le    date,
+    created_at timestamptz not null default now(),
+    primary key (eleve_id, edition)
+);
+
+alter table public.livres_presentiel enable row level security;
+
+drop policy if exists livres_presentiel_admin on public.livres_presentiel;
+create policy livres_presentiel_admin on public.livres_presentiel for all to authenticated
+    using ((select public.is_admin())) with check ((select public.is_admin()));
+
+revoke all on public.livres_presentiel from anon, authenticated;
+grant select, insert, update, delete on public.livres_presentiel to authenticated;

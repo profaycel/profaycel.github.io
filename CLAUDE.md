@@ -41,6 +41,10 @@
     `#promo-livre` avec la couverture du niveau de l'élève, `livres-promo.js`, qui renvoie vers ce lien) → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Pas de prix
     (le professeur appelle pour confirmer). Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`) ; le bouton
     « 💬 WhatsApp » d'une commande ouvre la discussion avec un message de confirmation déjà rempli (`messageConfirmation()`, texte validé par Faycel le 23/12/2026).
+  - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre
+    (rien à voir avec `commandes_livres`). Liste des élèves `mode = 'presentiel'` actifs, par classe : « Livre pris » et « Payé », chacun avec sa date (modifiable).
+    Table `livres_presentiel` (`eleve_id`, `edition`, `pris_le`, `paye_le` ; administrateur seulement ; section 20 de `supabase/schema.sql`).
+    Pour le trimestre suivant : changer `EDITION` dans la page, les anciennes lignes restent.
   - **Ordre de l'accueil (17/12/2026, demande de Faycel)** : 1) bloc rouge « التسجيل » (nouveau) ou « فضائي » (déjà inscrit, `acces.js`),
     2) les nouveaux livres `#livres-t2`, 3) le reste. Carte « Espace élève » (`#hm-btn-espace-eleve`) : « Créer mon compte » pour un nouveau,
     « Mon espace » si connecté, « Se connecter » si déjà inscrit sur l'appareil (`acces.js`). Carte « Cours à distance » : prix « 60 DT par mois »
