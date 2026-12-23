@@ -39,7 +39,8 @@
     par livre. Le bouton ouvre la fenêtre `#cmd-modal` (`commande.js`) : quantités 7/8/9, prénom, nom, téléphone, gouvernorat, ville, adresse,
     code postal, remarque (aussi ouverte directement par `index.html?commande=7|8|9` ; l'espace élève `eleve.html` montre une carte
     `#promo-livre` avec la couverture du niveau de l'élève, `livres-promo.js`, qui renvoie vers ce lien) → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Pas de prix
-    (le professeur appelle pour confirmer). Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`).
+    (le professeur appelle pour confirmer). Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`) ; le bouton
+    « 💬 WhatsApp » d'une commande ouvre la discussion avec un message de confirmation déjà rempli (`messageConfirmation()`, texte validé par Faycel le 23/12/2026).
   - **Ordre de l'accueil (17/12/2026, demande de Faycel)** : 1) bloc rouge « التسجيل » (nouveau) ou « فضائي » (déjà inscrit, `acces.js`),
     2) les nouveaux livres `#livres-t2`, 3) le reste. Carte « Espace élève » (`#hm-btn-espace-eleve`) : « Créer mon compte » pour un nouveau,
     « Mon espace » si connecté, « Se connecter » si déjà inscrit sur l'appareil (`acces.js`). Carte « Cours à distance » : prix « 60 DT par mois »
