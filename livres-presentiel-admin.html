@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Livres des élèves en présentiel | Profaycel</title>
+
+    <link rel="stylesheet" href="style.css?v=19">
+    <meta name="robots" content="noindex">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <style>
+        .lp-resume { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0 4px; }
+        .lp-resume div { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
+        .lp-resume b { display: block; font-size: 1.5rem; color: #0c2548; }
+        .lp-filtres { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .lp-filtres button { padding: 7px 14px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+        .lp-filtres button.on { background: #0c2548; color: #fff; border-color: #0c2548; }
+        .lp-classe { margin: 22px 0 8px; font-size: 1.1rem; }
+        .lp-ligne { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(200px, 1fr) minmax(200px, 1fr); gap: 10px; align-items: center; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin: 8px 0; background: #fff; }
+        .lp-ligne.a-payer { border-color: #fca5a5; background: #fef2f2; }
+        .lp-ligne.complet { border-color: #86efac; background: #f0fdf4; }
+        .lp-nom { font-weight: 700; overflow-wrap: anywhere; }
+        .lp-nom small { display: block; font-weight: 400; color: #64748b; }
+        .lp-case { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .lp-case button { flex: 1 1 105px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font: inherit; font-size: 15px; cursor: pointer; }
+        .lp-case button.oui { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+        .lp-case button:disabled { opacity: .5; }
+        .lp-case input { flex: 1 1 105px; min-width: 0; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font: inherit; font-size: 16px; }
+        .lp-aide { color: #475569; }
+        @media (max-width: 760px) { .lp-ligne { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container header-container">
+
+        <a href="index.html" class="logo">
+            Profaycel
+        </a>
+
+        <button
+            class="mobile-menu-button"
+            type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded="false">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+        <nav class="navigation">
+
+                <ul>
+                    <li><a href="admin.html">Tableau de bord</a></li>
+                    <li><a href="eleves.html">Élèves</a></li>
+                    <li><a href="parents.html">Parents</a></li>
+                    <li><a href="classes.html">Classes</a></li>
+                    <li><a href="seances-admin.html">Séances</a></li>
+                    <li><a href="presence-admin.html">Présence</a></li>
+                    <li><a href="documents-admin.html">Documents</a></li>
+                    <li><a href="parcours-admin.html">Parcours</a></li>
+                </ul>
+
+            </nav>
+
+        <div class="header-actions">
+
+            <a href="eleve.html" class="header-button">
+                Espace Élève
+            </a>
+
+            <a href="parent.html" class="header-button">
+                Espace Parent
+            </a>
+
+            <a href="admin.html" class="header-button">
+                Administration
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+<main>
+
+        <section class="student-dashboard-hero">
+
+            <div class="container">
+
+                <span class="section-label">
+                    ADMINISTRATION
+                </span>
+
+                <h1>
+                    Livres — élèves en présentiel
+                </h1>
+
+                <p>
+                    « <bdi>كتاب المهندس الصغير</bdi> », 2ème trimestre : qui a pris le livre, qui l'a payé et à quelle date.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="student-dashboard">
+
+            <div class="container">
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">RÉSUMÉ</span>
+
+                    <div class="lp-resume" id="lp-resume"></div>
+
+                </section>
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">LISTE</span>
+
+                    <p class="lp-aide">
+                        Touchez « Livre pris » ou « Payé » : la date du jour se met toute seule, et vous pouvez la changer.
+                        Il manque un élève ? Ajoutez-le dans <a href="eleves.html">Élèves</a> (mode Présentiel).
+                    </p>
+
+                    <div class="lp-filtres" id="lp-filtres">
+                        <button type="button" data-f="tous" class="on">Tous</button>
+                        <button type="button" data-f="a-prendre">📘 Pas encore pris</button>
+                        <button type="button" data-f="a-payer">⚠️ Pris, pas payé</button>
+                        <button type="button" data-f="payes">✅ Payés</button>
+                    </div>
+
+                    <div id="lp-liste"><p>Chargement…</p></div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+<footer class="footer">
+
+        <div class="container">
+
+            <div class="footer-content">
+
+                <div>
+
+                    <a href="index.html" class="footer-logo">
+                        Profaycel
+                    </a>
+
+                    <p>
+                        Professeur Faycel Khlifi — Maths & Technologie
+                    </p>
+
+                </div>
+
+                <div class="footer-links">
+
+                    <a href="index.html">
+                        Accueil
+                    </a>
+
+                    <a href="index.html#contact">
+                        Contact
+                    </a>
+
+                    <a href="confidentialite.html">
+                        Politique de confidentialité
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <p>
+                    © 2026 Profaycel. Tous droits réservés.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+<script src="script.js?v=40"></script>
+<script>
+(function () {
+
+    const EDITION = "T2-2027";
+    const CHAMPS = { pris_le: "Livre pris", paye_le: "Payé" };
+    const liste = document.getElementById("lp-liste");
+    const resume = document.getElementById("lp-resume");
+    const esc = echapperHtml;
+    let eleves = [];
+    let filtre = "tous";
+
+    async function client() {
+        for (let i = 0; i < 100 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 100));
+        return window.supabaseClient;
+    }
+
+    function aujourdhui() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    const dateFr = iso => iso.split("-").reverse().join("/");
+
+    async function charger() {
+        try {
+            const sb = await client();
+            if (!sb) throw new Error("connexion impossible, rechargez la page.");
+
+            const admin = await sb.rpc("is_admin");
+            if (admin.error) throw admin.error;
+            if (!admin.data) {
+                resume.innerHTML = "";
+                liste.innerHTML = '<p>Page réservée à l\'administrateur. <a href="login.html">Se connecter</a></p>';
+                return;
+            }
+
+            const champs = "id, nom, prenom, classe, statut";
+            const [actifs, suivi] = await Promise.all([
+                sb.from("eleves").select(champs).eq("mode", "presentiel").eq("statut", "actif"),
+                sb.from("livres_presentiel").select("eleve_id, pris_le, paye_le, eleves(" + champs + ")").eq("edition", EDITION)
+            ]);
+            if (actifs.error) throw actifs.error;
+            if (suivi.error) throw suivi.error;
+
+            // Élèves actifs en présentiel, plus ceux qui ont déjà pris ou payé un livre (même s'ils sont partis depuis)
+            const parId = new Map();
+            actifs.data.forEach(e => parId.set(e.id, { ...e, pris_le: null, paye_le: null }));
+            suivi.data.forEach(s => {
+                if (!parId.has(s.eleve_id) && !s.pris_le && !s.paye_le) return;
+                parId.set(s.eleve_id, { ...(parId.get(s.eleve_id) || s.eleves), pris_le: s.pris_le, paye_le: s.paye_le });
+            });
+
+            eleves = [...parId.values()].sort((a, b) =>
+                (a.prenom + " " + a.nom).localeCompare(b.prenom + " " + b.nom, "fr"));
+            afficher();
+        } catch (error) {
+            console.error(error);
+            liste.innerHTML = "<p>Erreur de chargement : " + esc(error.message) + "</p>";
+        }
+    }
+
+    function champ(e, nom, icone) {
+        const date = e[nom];
+        const qui = esc(CHAMPS[nom] + " : " + e.prenom + " " + e.nom);
+        return `<div class="lp-case">
+            <button type="button" class="${date ? "oui" : ""}" data-champ="${nom}" data-id="${e.id}" aria-pressed="${date ? "true" : "false"}" aria-label="${qui}">${date ? "✅" : icone} ${CHAMPS[nom]}</button>
+            ${date ? `<input type="date" value="${esc(date)}" data-champ="${nom}" data-id="${e.id}" aria-label="Date — ${qui}">` : ""}
+        </div>`;
+    }
+
+    function ligne(e) {
+        const etat = e.pris_le && e.paye_le ? "complet" : e.pris_le ? "a-payer" : "";
+        return `<div class="lp-ligne ${etat}">
+            <div class="lp-nom" dir="auto">${esc(e.prenom)} ${esc(e.nom)}${e.statut !== "actif" ? "<small>Élève inactif</small>" : ""}</div>
+            ${champ(e, "pris_le", "📘")}
+            ${champ(e, "paye_le", "💰")}
+        </div>`;
+    }
+
+    function afficher() {
+        const nb = f => eleves.filter(f).length;
+        resume.innerHTML =
+            `<div><b>${eleves.length}</b>élève(s)</div>` +
+            `<div><b>${nb(e => e.pris_le)}</b>livre(s) pris</div>` +
+            `<div><b>${nb(e => e.paye_le)}</b>payé(s)</div>` +
+            `<div><b>${nb(e => e.pris_le && !e.paye_le)}</b>pris, pas payé(s)</div>`;
+
+        const vues = eleves.filter(e =>
+            filtre === "a-prendre" ? !e.pris_le :
+            filtre === "a-payer" ? e.pris_le && !e.paye_le :
+            filtre === "payes" ? e.paye_le : true);
+
+        liste.innerHTML = vues.length
+            ? grouperParClasse(vues, e => e.classe).map(g =>
+                `<h3 class="lp-classe"><bdi>${esc(g.classe)}</bdi> (${g.items.length})</h3>` + g.items.map(ligne).join("")).join("")
+            : "<p>Aucun élève ici.</p>";
+    }
+
+    async function enregistrer(id, nom, date) {
+        const e = eleves.find(x => String(x.id) === id);
+        if (!e) return;
+        liste.querySelectorAll(`[data-id="${id}"]`).forEach(x => { x.disabled = true; });
+        try {
+            const sb = await client();
+            // Seule la colonne touchée est écrite : l'autre date reste comme elle est
+            const { error } = await sb.from("livres_presentiel")
+                .upsert({ eleve_id: e.id, edition: EDITION, [nom]: date }, { onConflict: "eleve_id,edition" });
+            if (error) throw error;
+            e[nom] = date;
+            showToast("Enregistré", "success");
+        } catch (error) {
+            console.error(error);
+            showToast("Non enregistré : " + esc(error.message), "error");
+        }
+        afficher();
+    }
+
+    document.getElementById("lp-filtres").addEventListener("click", function (ev) {
+        const b = ev.target.closest("button[data-f]"); if (!b) return;
+        filtre = b.dataset.f;
+        this.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        afficher();
+    });
+
+    liste.addEventListener("click", function (ev) {
+        const b = ev.target.closest("button[data-champ]"); if (!b) return;
+        const e = eleves.find(x => String(x.id) === b.dataset.id); if (!e) return;
+        const nom = b.dataset.champ;
+        if (e[nom] && !confirm(`Annuler « ${CHAMPS[nom]} » (${dateFr(e[nom])}) pour ${e.prenom} ${e.nom} ?`)) return;
+        enregistrer(b.dataset.id, nom, e[nom] ? null : aujourdhui());
+    });
+
+    liste.addEventListener("change", function (ev) {
+        const i = ev.target.closest("input[data-champ]"); if (!i) return;
+        if (!i.value) { afficher(); return; }
+        enregistrer(i.dataset.id, i.dataset.champ, i.value);
+    });
+
+    charger();
+
+})();
+</script>
+
+</body>
+</html>
