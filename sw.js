@@ -2,7 +2,7 @@
 // PROFAYCEL — Service Worker (application installable)
 // =====================================================
 
-const CACHE_NAME = "profaycel-v84";
+const CACHE_NAME = "profaycel-v85";
 
 const PRECACHE = [
     "./",
@@ -12,6 +12,10 @@ const PRECACHE = [
     "script.js",
     "i18n.js",
     "home.css",
+    "img/livre-t2-7.webp",
+    "img/livre-t2-8.webp",
+    "img/livre-t2-9.webp",
+    "img/livre-t2-1.webp",
     "supabase.js",
     "manifest.json",
     "icons/icon-192.png",
@@ -62,7 +66,15 @@ self.addEventListener("fetch", function (event) {
             return response;
         }).catch(function () {
             return caches.match(request, { ignoreSearch: true }).then(function (cached) {
-                return cached || caches.match("index.html");
+                if (cached) {
+                    return cached;
+                }
+                // Une image ou un script ne doit jamais recevoir la page d'accueil :
+                // on réessaie simplement le réseau (sinon image cassée).
+                if (request.mode !== "navigate") {
+                    return fetch(request);
+                }
+                return caches.match("index.html");
             });
         })
     );
