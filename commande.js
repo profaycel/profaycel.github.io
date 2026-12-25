@@ -3,6 +3,20 @@
 // (envoi seulement ; la liste est lue par l'administrateur dans commandes-admin.html).
 (function () {
 
+    // Couvertures : si une image ne se charge pas (réseau faible), on réessaie une fois
+    document.querySelectorAll(".hm-promo-book img").forEach(function (img) {
+        function reessayer() {
+            if (!img.dataset.reessai) {
+                img.dataset.reessai = "1";
+                img.src = img.getAttribute("src").split("?")[0] + "?r=" + Date.now();
+            }
+        }
+        img.addEventListener("error", reessayer);
+        if (img.complete && img.naturalWidth === 0) {
+            reessayer();
+        }
+    });
+
     const modal = document.getElementById("cmd-modal");
     const form = document.getElementById("cmd-form");
 
