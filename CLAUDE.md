@@ -38,9 +38,13 @@
     colonne `qte_1`) et un bouton « اطلب الكتاب »
     par livre. Le bouton ouvre la fenêtre `#cmd-modal` (`commande.js`) : quantités 7/8/9, prénom, nom, téléphone, gouvernorat, ville, adresse,
     code postal, remarque (aussi ouverte directement par `index.html?commande=7|8|9` ; l'espace élève `eleve.html` montre une carte
-    `#promo-livre` avec la couverture du niveau de l'élève, `livres-promo.js`, qui renvoie vers ce lien) → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Pas de prix
-    (le professeur appelle pour confirmer). Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`) ; le bouton
-    « 💬 WhatsApp » d'une commande ouvre la discussion avec un message de confirmation déjà rempli (`messageConfirmation()`, texte validé par Faycel le 23/12/2026).
+    `#promo-livre` avec la couverture du niveau de l'élève, `livres-promo.js`, qui renvoie vers ce lien) → table `commandes_livres` (envoi seulement pour les visiteurs ; section 19 de `supabase/schema.sql`). Le professeur appelle pour confirmer. Liste et suivi (nouvelle → confirmée → envoyée / annulée) : `commandes-admin.html` (carte dans `admin.html`) ; le bouton
+    « 💬 WhatsApp » d'une commande ouvre la discussion avec un message de confirmation déjà rempli (`messageConfirmation()`, texte validé par Faycel le 23/12/2026 ; depuis le 25/12/2026 il contient aussi le code de suivi et le lien `index.html?suivi=CODE#suivi`).
+  - **Statuts, argent et suivi par code (25/12/2026)** : statuts `nouvelle` → `etudiee` → `confirmee` → `envoyee` → `livree` (« Livre récupéré »), plus `injoignable` (« Pas de réponse » au téléphone), `non_recue` (« Livre non récupéré ») et `annulee`.
+    `commandes-admin.html` montre le nombre de commandes sur chaque filtre et un bloc « Argent » (30 DT par livre + 3 DT de livraison par commande ; les coûts de fabrication et de poste ne sont JAMAIS écrits dans le dépôt, qui est public :
+    l'administrateur les saisit dans la page, gardés dans `localStorage` « pf_cout_fabrication » / « pf_cout_poste » ; encaissé et bénéfice = « Livre récupéré », prévu = envoyées / à envoyer, perte = non récupérés). Côté public : 30 DT le livre + 3 DT de livraison.
+    Chaque commande a un `code_suivi` (8 caractères hexadécimaux aléatoires) ; sous la promo, `#suivi` (`suivi.js`) : le client tape le code et voit l'étape
+    (fonction publique `suivi_commande(code)`, qui ne renvoie que statut, date et quantités ; section 21 de `supabase/schema.sql`).
   - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre
     (rien à voir avec `commandes_livres`). Liste des élèves `mode = 'presentiel'` actifs, par classe : « Livre pris » et « Payé », chacun avec sa date (modifiable).
     Table `livres_presentiel` (`eleve_id`, `edition`, `pris_le`, `paye_le` ; administrateur seulement ; section 20 de `supabase/schema.sql`).
@@ -114,7 +118,7 @@
 - Textes du site côté élèves / parents en arabe **فصحى** (et français) ; pages
   d'administration en français.
 - Proposer et se mettre d'accord avant une grosse refonte ; pour le reste, faire soi-même.
-- Pas de prix pour les livres ; ne pas citer les collèges où il enseigne.
+- Livres du 2ème trimestre : **30 DT le livre + 3 DT de livraison** (affiché dans `.hm-promo-prix` et le total de la fenêtre de commande, demande de Faycel le 25/12/2026) ; ne pas citer les collèges où il enseigne.
 
 ## Notes techniques
 

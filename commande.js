@@ -28,6 +28,13 @@
         [7, 8, 9, 1].forEach(function (n) {
             document.getElementById("cmd-q" + n).textContent = qte[n];
         });
+        const livres = qte[7] + qte[8] + qte[9] + qte[1];
+        const total = document.getElementById("cmd-total");
+        if (total) {
+            total.hidden = livres === 0;
+            const dt = " " + t("DT");
+            total.textContent = t("Total") + " : " + livres + " × 30" + dt + " + 3" + dt + " " + t("livraison") + " = " + (livres * 30 + 3) + dt;
+        }
     }
 
     function ouvrir(niveau) {

@@ -2080,3 +2080,37 @@ create policy livres_presentiel_admin on public.livres_presentiel for all to aut
 
 revoke all on public.livres_presentiel from anon, authenticated;
 grant select, insert, update, delete on public.livres_presentiel to authenticated;
+
+-- =====================================================
+-- 21. COMMANDES : nouveaux statuts + code de suivi public (25/12/2026) — déjà appliqué
+-- Statuts : nouvelle (لم يُدرس بعد) → etudiee (تمّت الدراسة) → confirmee → envoyee → livree (livre récupéré) ;
+-- injoignable (n'a pas répondu au téléphone) ; non_recue (livre non récupéré) ; annulee.
+-- code_suivi : 8 caractères aléatoires (gen_random_uuid), envoyé au client par le message WhatsApp de commandes-admin.html.
+-- suivi_commande(code) : public (anon), ne renvoie que le statut, la date et les quantités (jamais nom, téléphone, adresse).
+-- =====================================================
+alter table public.commandes_livres drop constraint if exists commandes_livres_statut_check;
+alter table public.commandes_livres add constraint commandes_livres_statut_check
+    check (statut in ('nouvelle', 'etudiee', 'injoignable', 'confirmee', 'envoyee', 'livree', 'non_recue', 'annulee'));
+
+alter table public.commandes_livres add column if not exists code_suivi text not null
+    default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+create unique index if not exists commandes_livres_code_suivi_idx on public.commandes_livres (code_suivi);
+
+create or replace function public.suivi_commande(p_code text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select jsonb_build_object(
+        'statut', c.statut,
+        'date', to_char(c.created_at at time zone 'Africa/Tunis', 'DD/MM/YYYY'),
+        'qte_7', c.qte_7, 'qte_8', c.qte_8, 'qte_9', c.qte_9, 'qte_1', c.qte_1)
+      from public.commandes_livres c
+     where c.code_suivi = upper(btrim(coalesce(p_code, '')))
+       and char_length(btrim(coalesce(p_code, ''))) = 8
+     limit 1;
+$$;
+revoke all on function public.suivi_commande(text) from public;
+grant execute on function public.suivi_commande(text) to anon, authenticated;
