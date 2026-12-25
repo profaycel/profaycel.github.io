@@ -155,7 +155,7 @@
 
                     <div class="cm-argent" id="cm-argent"></div>
 
-                    <p class="cm-cout">Le client paie 30 DT par livre + 3 DT de livraison par commande. Vos coûts restent seulement sur cet appareil :</p>
+                    <p class="cm-cout">Le client paie 30 DT par livre + 3 DT de livraison par commande. Vos coûts (enregistrés dans la base, visibles seulement par votre compte) :</p>
                     <div class="cm-couts">
                         <label>Fabrication d'un livre <input type="number" id="cm-fab" min="0" step="0.5" inputmode="decimal"> DT</label>
                         <label>Poste, par envoi <input type="number" id="cm-poste" min="0" step="0.5" inputmode="decimal"> DT</label>
@@ -258,10 +258,28 @@
     const PRIX = 30, LIVRAISON = 3;
     const champFab = document.getElementById("cm-fab");
     const champPoste = document.getElementById("cm-poste");
-    champFab.value = localStorage.getItem("pf_cout_fabrication") || "";
-    champPoste.value = localStorage.getItem("pf_cout_poste") || "";
-    [[champFab, "pf_cout_fabrication"], [champPoste, "pf_cout_poste"]].forEach(([champ, cle]) =>
-        champ.addEventListener("input", () => { localStorage.setItem(cle, champ.value); afficherArgent(); }));
+    // Table commandes_parametres (lecture / écriture : administrateur seulement)
+    async function chargerCouts() {
+        const sb = await client();
+        const { data, error } = await sb.from("commandes_parametres").select("cle, valeur");
+        if (error) { console.error(error); return; }
+        (data || []).forEach(p => {
+            if (p.cle === "fabrication") champFab.value = p.valeur;
+            if (p.cle === "poste") champPoste.value = p.valeur;
+        });
+        afficherArgent();
+    }
+    [[champFab, "fabrication"], [champPoste, "poste"]].forEach(([champ, cle]) => {
+        champ.addEventListener("input", afficherArgent);
+        champ.addEventListener("change", async () => {
+            const valeur = nombre(champ);
+            if (!(valeur >= 0)) return;
+            const sb = await client();
+            const { error } = await sb.from("commandes_parametres").upsert({ cle, valeur });
+            if (error) { console.error(error); showToast(error.message, "error"); return; }
+            showToast("Coût enregistré ✅", "success");
+        });
+    });
     const nombre = champ => parseFloat(String(champ.value).replace(",", "."));
     const nbLivres = c => (c.qte_7 || 0) + (c.qte_8 || 0) + (c.qte_9 || 0) + (c.qte_1 || 0);
     const dt = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR") + " DT";
@@ -401,6 +419,7 @@
     });
 
     charger();
+    chargerCouts();
 
 })();
 </script>
