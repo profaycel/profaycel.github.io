@@ -332,6 +332,15 @@
     // Message WhatsApp de confirmation, rempli avec la commande (texte validé par Faycel le 23/12/2026)
     const NIVEAUX_AR = { 7: "السابعة أساسي", 8: "الثامنة أساسي", 9: "التاسعة أساسي", 1: "الأولى ثانوي" };
 
+    // Message court avec le code de suivi (WhatsApp ou SMS)
+    function messageSuivi(c) {
+        return "السلام عليكم " + c.prenom + " " + c.nom + "،\n" +
+            "لمتابعة طلب كتاب «المهندس الصغير» ومعرفة أين وصل:\n" +
+            "🔑 رمز التتبّع: " + c.code_suivi + "\n" +
+            "🌐 https://profaycel.github.io/index.html?suivi=" + c.code_suivi + "#suivi\n" +
+            "الأستاذ فيصل";
+    }
+
     function messageConfirmation(c) {
         const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
             .map(n => "📚 " + NIVEAUX_AR[n] + " × " + c["qte_" + n]).join("\n");
@@ -366,7 +375,10 @@
             const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
                 .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
             const tel = String(c.telephone || "");
-            const wa = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1") + "?text=" + encodeURIComponent(messageConfirmation(c));
+            const numero = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1");
+            const wa = numero + "?text=" + encodeURIComponent(messageConfirmation(c));
+            const waCode = numero + "?text=" + encodeURIComponent(messageSuivi(c));
+            const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
             return `<div class="cm-item ${esc(c.statut)}">
                 <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
                 <div class="cm-livres">${livres}
@@ -380,6 +392,8 @@
                 <div class="cm-boutons">
                     <a href="tel:${esc(tel)}">📞 Appeler</a>
                     <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+                    <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
+                    <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
                     <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
                     ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
                     ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
