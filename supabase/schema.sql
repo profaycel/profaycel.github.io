@@ -2114,3 +2114,16 @@ as $$
 $$;
 revoke all on function public.suivi_commande(text) from public;
 grant execute on function public.suivi_commande(text) to anon, authenticated;
+
+-- =====================================================
+-- 22. PARAMÈTRES PRIVÉS DES COMMANDES (25/12/2026) — déjà appliqué
+-- Coûts de fabrication et de poste (valeurs saisies dans commandes-admin.html, jamais écrites dans le dépôt public).
+-- =====================================================
+create table if not exists public.commandes_parametres (
+    cle text primary key check (cle ~ '^[a-z_]{2,30}$'),
+    valeur numeric not null check (valeur >= 0 and valeur <= 1000)
+);
+alter table public.commandes_parametres enable row level security;
+grant select, insert, update on public.commandes_parametres to authenticated;
+create policy commandes_parametres_admin on public.commandes_parametres
+    for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
