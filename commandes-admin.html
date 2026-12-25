@@ -30,6 +30,24 @@
         .cm-tag.confirmee { background: #dbeafe; color: #1e40af; }
         .cm-tag.envoyee { background: #dcfce7; color: #166534; }
         .cm-tag.annulee { background: #f1f5f9; color: #64748b; }
+        .cm-tag.etudiee { background: #ede9fe; color: #5b21b6; }
+        .cm-tag.livree { background: #bbf7d0; color: #14532d; }
+        .cm-tag.non_recue { background: #ffedd5; color: #9a3412; }
+        .cm-tag.injoignable { background: #fce7f3; color: #9d174d; }
+        .cm-tag.code { background: #0c2548; color: #f9c74f; letter-spacing: 1px; }
+        .cm-item.livree { opacity: .7; background: #f8fafc; }
+        .cm-filtres button small { display: inline-block; min-width: 20px; margin-inline-start: 4px; padding: 0 6px; border-radius: 99px; background: #e2e8f0; color: #0c2548; font-weight: 700; }
+        .cm-filtres button.on small { background: #f9c74f; }
+        .cm-argent { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+        .cm-argent div { border-radius: 12px; padding: 10px 12px; border: 1px solid #e2e8f0; background: #f8fafc; }
+        .cm-argent b { display: block; font-size: 1.35rem; color: #0c2548; }
+        .cm-argent .vert { background: #f0fdf4; border-color: #bbf7d0; }
+        .cm-argent .vert b { color: #166534; }
+        .cm-argent .orange { background: #fff7ed; border-color: #fed7aa; }
+        .cm-argent .orange b { color: #9a3412; }
+        .cm-cout { margin-top: 6px; font-size: 14px; color: #475569; }
+        .cm-couts { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 14px; color: #475569; }
+        .cm-couts input { width: 80px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
         .cm-adresse { color: #334155; margin: 4px 0; }
         .cm-remarque { white-space: pre-line; color: #475569; font-style: italic; margin: 4px 0; }
         .cm-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -124,9 +142,24 @@
                 <section class="student-welcome-card is-stacked">
 
                     <span class="student-label">À PRÉPARER</span>
-                    <h2>Livres à envoyer (commandes nouvelles et confirmées)</h2>
+                    <h2>Livres à envoyer (nouvelles, étudiées, pas de réponse, confirmées)</h2>
 
                     <div class="cm-resume" id="cm-resume"></div>
+
+                </section>
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">ARGENT</span>
+                    <h2>Ventes et bénéfice</h2>
+
+                    <div class="cm-argent" id="cm-argent"></div>
+
+                    <p class="cm-cout">Le client paie 30 DT par livre + 3 DT de livraison par commande. Vos coûts restent seulement sur cet appareil :</p>
+                    <div class="cm-couts">
+                        <label>Fabrication d'un livre <input type="number" id="cm-fab" min="0" step="0.5" inputmode="decimal"> DT</label>
+                        <label>Poste, par envoi <input type="number" id="cm-poste" min="0" step="0.5" inputmode="decimal"> DT</label>
+                    </div>
 
                 </section>
 
@@ -135,12 +168,16 @@
                     <span class="student-label">COMMANDES</span>
 
                     <div class="cm-filtres" id="cm-filtres">
-                        <button type="button" data-f="actives" class="on">À traiter</button>
-                        <button type="button" data-f="nouvelle">🆕 Nouvelles</button>
-                        <button type="button" data-f="confirmee">📞 Confirmées</button>
-                        <button type="button" data-f="envoyee">📦 Envoyées</button>
-                        <button type="button" data-f="annulee">✖ Annulées</button>
-                        <button type="button" data-f="toutes">Toutes</button>
+                        <button type="button" data-f="actives" class="on">À traiter <small></small></button>
+                        <button type="button" data-f="nouvelle">🆕 Nouvelles <small></small></button>
+                        <button type="button" data-f="etudiee">🔎 Étudiées <small></small></button>
+                        <button type="button" data-f="injoignable">📵 Pas de réponse <small></small></button>
+                        <button type="button" data-f="confirmee">📞 Confirmées <small></small></button>
+                        <button type="button" data-f="envoyee">📦 Envoyées <small></small></button>
+                        <button type="button" data-f="livree">✅ Livre récupéré <small></small></button>
+                        <button type="button" data-f="non_recue">📭 Livre non récupéré <small></small></button>
+                        <button type="button" data-f="annulee">✖ Annulées <small></small></button>
+                        <button type="button" data-f="toutes">Toutes <small></small></button>
                     </div>
 
                     <div id="cm-liste"><p>Chargement…</p></div>
@@ -212,8 +249,54 @@
     let commandes = [];
     let filtre = "actives";
     const esc = echapperHtml;
-    const STATUTS = { nouvelle: "🆕 Nouvelle", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", annulee: "✖ Annulée" };
-    const active = c => c.statut === "nouvelle" || c.statut === "confirmee";
+    const STATUTS = { nouvelle: "🆕 Nouvelle", etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annulée" };
+    const BOUTONS = { etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annuler" };
+    const ACTIVES = ["nouvelle", "etudiee", "injoignable", "confirmee"];
+    const active = c => ACTIVES.includes(c.statut);
+    // Prix public : 30 DT par livre + 3 DT de livraison. Les coûts ne sont jamais écrits dans le code :
+    // l'administrateur les saisit une fois, ils restent dans le localStorage de son appareil.
+    const PRIX = 30, LIVRAISON = 3;
+    const champFab = document.getElementById("cm-fab");
+    const champPoste = document.getElementById("cm-poste");
+    champFab.value = localStorage.getItem("pf_cout_fabrication") || "";
+    champPoste.value = localStorage.getItem("pf_cout_poste") || "";
+    [[champFab, "pf_cout_fabrication"], [champPoste, "pf_cout_poste"]].forEach(([champ, cle]) =>
+        champ.addEventListener("input", () => { localStorage.setItem(cle, champ.value); afficherArgent(); }));
+    const nombre = champ => parseFloat(String(champ.value).replace(",", "."));
+    const nbLivres = c => (c.qte_7 || 0) + (c.qte_8 || 0) + (c.qte_9 || 0) + (c.qte_1 || 0);
+    const dt = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR") + " DT";
+
+    function afficherArgent() {
+        const FABRICATION = nombre(champFab), POSTE = nombre(champPoste);
+        const couts = FABRICATION >= 0 && POSTE >= 0;
+        const bilan = statuts => {
+            const cs = commandes.filter(c => statuts.includes(c.statut));
+            const livres = cs.reduce((t, c) => t + nbLivres(c), 0);
+            const recette = livres * PRIX + cs.length * LIVRAISON;
+            const cout = livres * FABRICATION + cs.length * POSTE;
+            return { n: cs.length, livres, recette, cout, benef: recette - cout };
+        };
+        const recup = bilan(["livree"]);
+        const route = bilan(["envoyee"]);
+        const perdu = bilan(["non_recue"]);
+        const attente = bilan(ACTIVES);
+        const perte = perdu.livres * FABRICATION + perdu.n * POSTE;
+        if (!couts) {
+            document.getElementById("cm-argent").innerHTML =
+                `<div class="vert"><b>${dt(recup.recette)}</b>Encaissé : ${recup.livres} livre(s) récupéré(s), ${recup.n} commande(s)</div>` +
+                `<div><b>${dt(route.recette)}</b>En route : ${route.livres} livre(s) envoyé(s)</div>` +
+                `<div><b>${dt(attente.recette)}</b>À envoyer : ${attente.livres} livre(s)</div>` +
+                `<div><b>—</b>Bénéfice : indiquez vos coûts ci-dessous</div>`;
+            return;
+        }
+        document.getElementById("cm-argent").innerHTML =
+            `<div class="vert"><b>${dt(recup.recette)}</b>Encaissé : ${recup.livres} livre(s) récupéré(s), ${recup.n} commande(s)</div>` +
+            `<div class="vert"><b>${dt(recup.benef)}</b>Bénéfice (encaissé − ${dt(recup.cout)} de coûts)</div>` +
+            `<div><b>${dt(route.recette)}</b>En route : ${route.livres} livre(s) envoyé(s), bénéfice prévu ${dt(route.benef)}</div>` +
+            `<div><b>${dt(attente.recette)}</b>À envoyer : ${attente.livres} livre(s), bénéfice prévu ${dt(attente.benef)}</div>` +
+            `<div class="orange"><b>− ${dt(perte)}</b>Non récupérés : ${perdu.livres} livre(s) (fabrication + poste perdues si le livre ne revient pas)</div>` +
+            `<div class="vert"><b>${dt(recup.benef - perte)}</b>Bénéfice net aujourd'hui (récupérés − non récupérés)</div>`;
+    }
 
     async function client() {
         for (let i = 0; i < 100 && !window.supabaseClient; i++) await new Promise(r => setTimeout(r, 100));
@@ -239,6 +322,8 @@
             livres + "\n" +
             "📍 العنوان: " + c.adresse + "، " + c.ville + "، " + c.gouvernorat + "، " + c.code_postal + "\n\n" +
             "الرجاء الرد بكلمة «نعم» لتأكيد الطلب، حتى أرسل لكم الكتاب بالبريد.\n" +
+            "🔑 رمز تتبّع طلبك: " + c.code_suivi + "\n" +
+            "تابع حالة طلبك من هنا: https://profaycel.github.io/index.html?suivi=" + c.code_suivi + "#suivi\n\n" +
             "شكرا لكم 🌷";
     }
 
@@ -252,6 +337,10 @@
             `<div><b>${somme(9)}</b>livre(s) 9ème</div>` +
             `<div><b>${somme(1)}</b>livre(s) 1ère sec.</div>`;
 
+        const compte = f => commandes.filter(c => f === "toutes" ? true : f === "actives" ? active(c) : c.statut === f).length;
+        document.querySelectorAll("#cm-filtres button[data-f]").forEach(b => { b.querySelector("small").textContent = compte(b.dataset.f); });
+        afficherArgent();
+
         const vues = commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
         if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
 
@@ -264,6 +353,7 @@
                 <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
                 <div class="cm-livres">${livres}
                     <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>
+                    <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
                     <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
                 </div>
                 <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>
@@ -273,9 +363,8 @@
                     <a href="tel:${esc(tel)}">📞 Appeler</a>
                     <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
                     <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
-                    ${c.statut !== "confirmee" ? `<button type="button" data-statut="confirmee" data-id="${c.id}">📞 Confirmée</button>` : ""}
-                    ${c.statut !== "envoyee" ? `<button type="button" data-statut="envoyee" data-id="${c.id}">📦 Envoyée</button>` : ""}
-                    ${c.statut !== "annulee" ? `<button type="button" data-statut="annulee" data-id="${c.id}">✖ Annuler</button>` : `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Rétablir</button>`}
+                    ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
+                    ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
                     <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer</button>
                 </div>
             </div>`;

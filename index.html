@@ -12,7 +12,7 @@
         content="Professeur Faycel Khlifi (الأستاذ فيصل الخليفي) : cours de mathématiques et de technologie en salle et à distance, 7ème, 8ème, 9ème année de base et 1ère secondaire. دروس رياضيات وتكنولوجيا حضورية وعن بعد.">
 
     <link rel="stylesheet" href="style.css?v=19">
-    <link rel="stylesheet" href="home.css?v=17">
+    <link rel="stylesheet" href="home.css?v=19">
     <link rel="stylesheet" href="honneur.css?v=3">
     <link rel="canonical" href="https://profaycel.github.io/">
     <meta name="keywords" content="Profaycel, Faycel Khlifi, فيصل الخليفي, الأستاذ فيصل, cours maths Tunisie, cours à distance, رياضيات, تكنولوجيا, دروس خصوصية, 7 أساسي, 8 أساسي, 9 أساسي">
@@ -130,6 +130,10 @@
                     <span class="hm-promo-badge">🆕 Nouveau · 2ème trimestre</span>
                     <h2 class="hm-promo-titre">Le petit ingénieur en mathématiques</h2>
                     <p class="hm-promo-sous">2ème trimestre · Édition 2027 · Conforme aux programmes officiels</p>
+                    <div class="hm-promo-prix">
+                        <span><b>30 DT</b>le livre</span>
+                        <span><b>3 DT</b>livraison seulement</span>
+                    </div>
                 </div>
 
                 <div class="hm-promo-books">
@@ -169,6 +173,16 @@
 
                 <p class="hm-promo-poste">📦 Commandez en ligne, recevez le livre par la poste.</p>
 
+                <div class="hm-suivi" id="suivi">
+                    <h3>🔎 Suivre ma commande</h3>
+                    <p>Entrez le code envoyé sur votre téléphone.</p>
+                    <form class="hm-suivi-form" id="suivi-form" autocomplete="off">
+                        <input type="text" id="suivi-code" maxlength="8" placeholder="Code (8 caractères)" aria-label="Code de suivi" dir="ltr" autocapitalize="characters" spellcheck="false" required>
+                        <button type="submit" class="hm-promo-btn" id="suivi-btn">Voir l'état</button>
+                    </form>
+                    <div class="hm-suivi-resultat" id="suivi-resultat" hidden></div>
+                </div>
+
             </div>
 
         </section>
@@ -194,6 +208,8 @@
                         <div class="cmd-livre"><span>9ème année de base</span><div class="cmd-qte"><button type="button" data-moins="9" aria-label="Moins">−</button><output id="cmd-q9">0</output><button type="button" data-plus="9" aria-label="Plus">+</button></div></div>
 <div class="cmd-livre"><span>1ère année secondaire</span><div class="cmd-qte"><button type="button" data-moins="1" aria-label="Moins">−</button><output id="cmd-q1">0</output><button type="button" data-plus="1" aria-label="Plus">+</button></div></div>
                     </fieldset>
+
+                    <p class="cmd-total" id="cmd-total" hidden></p>
 
                     <div class="cmd-ligne">
                         <label>Prénom <input name="prenom" required maxlength="60" autocomplete="given-name" dir="auto"></label>
@@ -587,10 +603,11 @@
 
 
     <script src="honneur.js?v=1"></script>
-    <script src="i18n.js?v=23"></script>
+    <script src="i18n.js?v=24"></script>
     <script src="script.js?v=40"></script>
     <script src="acces.js?v=3"></script>
-    <script src="commande.js?v=3"></script>
+    <script src="commande.js?v=4"></script>
+    <script src="suivi.js?v=2"></script>
 
 </body>
 
