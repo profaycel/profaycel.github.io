@@ -80,7 +80,11 @@
         ol.className = "hm-suivi-etapes";
         ETAPES.forEach(function (e, i) {
             const li = document.createElement("li");
-            li.className = i < rang ? "fait" : i === rang ? "actuel" : "";
+            // Étape atteinte = verte avec ✓ (sauf « pas encore étudiée », qui reste en attente)
+            li.className = i < rang || (i === rang && rang > 0) ? "fait" : i === rang ? "actuel" : "";
+            if (i === rang && rang > 0) {
+                li.classList.add("dernier");
+            }
             li.textContent = t(i === 0 && rang > 0 ? "Commande reçue" : e[1]);
             ol.appendChild(li);
         });
