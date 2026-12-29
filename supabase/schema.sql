@@ -2110,6 +2110,7 @@ as $$
       from public.commandes_livres c
      where c.code_suivi = upper(btrim(coalesce(p_code, '')))
        and char_length(btrim(coalesce(p_code, ''))) = 8
+       and c.supprimee_le is null -- colonne ajoutée en section 24
      limit 1;
 $$;
 revoke all on function public.suivi_commande(text) from public;
@@ -2139,3 +2140,10 @@ alter table public.commandes_livres
         check (statut in ('nouvelle', 'etudiee', 'injoignable', 'confirmee', 'envoyee', 'arrivee', 'livree', 'non_recue', 'annulee')),
     add column if not exists code_poste text
         constraint commandes_livres_code_poste_check check (code_poste ~ '^[A-Z]{2}[0-9]{9}[A-Z]{2}$');
+
+-- =====================================================
+-- 24. COMMANDES : corbeille (29/12/2026) — déjà appliqué
+-- supprimee_le rempli = commande supprimée, gardée dans le filtre « Supprimées » de commandes-admin.html
+-- et ignorée par suivi_commande (section 21, déjà à jour).
+-- =====================================================
+alter table public.commandes_livres add column if not exists supprimee_le timestamptz;
