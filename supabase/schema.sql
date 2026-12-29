@@ -2127,3 +2127,15 @@ alter table public.commandes_parametres enable row level security;
 grant select, insert, update on public.commandes_parametres to authenticated;
 create policy commandes_parametres_admin on public.commandes_parametres
     for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+-- =====================================================
+-- 23. COMMANDES : statut « arrivee » + code du colis (29/12/2026) — déjà appliqué
+-- arrivee : colis au bureau de poste, en attente du client (ni remis, ni payé), entre envoyee et livree.
+-- code_poste : code du colis de la Poste (administrateur seulement, jamais renvoyé par suivi_commande).
+-- =====================================================
+alter table public.commandes_livres
+    drop constraint if exists commandes_livres_statut_check,
+    add constraint commandes_livres_statut_check
+        check (statut in ('nouvelle', 'etudiee', 'injoignable', 'confirmee', 'envoyee', 'arrivee', 'livree', 'non_recue', 'annulee')),
+    add column if not exists code_poste text
+        constraint commandes_livres_code_poste_check check (code_poste ~ '^[A-Z]{2}[0-9]{9}[A-Z]{2}$');
