@@ -29,7 +29,7 @@
         .cm-tag.nouvelle { background: #fee2e2; color: #b91c1c; }
         .cm-tag.confirmee { background: #dbeafe; color: #1e40af; }
         .cm-tag.envoyee { background: #dcfce7; color: #166534; }
-        .cm-tag.annulee { background: #f1f5f9; color: #64748b; }
+        .cm-tag.annulee, .cm-tag.supprimee { background: #f1f5f9; color: #64748b; }
         .cm-tag.etudiee { background: #ede9fe; color: #5b21b6; }
         .cm-tag.arrivee { background: #fef9c3; color: #854d0e; }
         .cm-tag.poste { background: #f1f5f9; color: #0c2548; }
@@ -204,6 +204,7 @@
                         <button type="button" data-f="livree">✅ Livre récupéré <small></small></button>
                         <button type="button" data-f="non_recue">📭 Livre non récupéré <small></small></button>
                         <button type="button" data-f="annulee">✖ Annulées <small></small></button>
+                        <button type="button" data-f="supprimees">🗑️ Supprimées <small></small></button>
                         <button type="button" data-f="toutes">Toutes <small></small></button>
                     </div>
 
@@ -354,7 +355,8 @@
 
     const liste = document.getElementById("cm-liste");
     const resume = document.getElementById("cm-resume");
-    let commandes = [];
+    let commandes = [];   // sans les supprimées : tous les comptes et l'argent partent d'ici
+    let supprimees = [];  // supprimee_le rempli : gardées dans « 🗑️ Supprimées »
     let filtre = "actives";
     const esc = echapperHtml;
     const STATUTS = { nouvelle: "🆕 Nouvelle", etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", arrivee: "🏤 Arrivée au bureau", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annulée" };
@@ -433,7 +435,8 @@
         const sb = await client();
         const { data, error } = await sb.from("commandes_livres").select("*").order("created_at", { ascending: false });
         if (error) { console.error(error); liste.innerHTML = "<p>Erreur de chargement : " + esc(error.message) + "</p>"; return; }
-        commandes = data || [];
+        commandes = (data || []).filter(c => !c.supprimee_le);
+        supprimees = (data || []).filter(c => c.supprimee_le).sort((a, b) => b.supprimee_le.localeCompare(a.supprimee_le));
         afficher();
     }
 
@@ -452,6 +455,14 @@
     // SMS court : le livre attend au bureau de poste
     function messageArrivee(c, bureau) {
         return "السلام عليكم " + c.prenom + " " + c.nom + "، لقد وصل كتابك «المهندس الصغير» إلى مكتب بريد " + bureau + ". يمكنك الذهاب لاستلامه. الأستاذ فيصل";
+    }
+
+    // SMS de confirmation (clients sans WhatsApp) : même demande que messageConfirmation(), en plus court
+    function messageConfirmationSms(c) {
+        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0).map(n => NIVEAUX_AR[n] + " × " + c["qte_" + n]).join("، ");
+        return "السلام عليكم " + c.prenom + " " + c.nom + "، معكم الأستاذ فيصل. وصلني طلبكم لكتاب «المهندس الصغير»: " + livres + ".\n" +
+            "العنوان: " + c.adresse + "، " + c.ville + "، " + c.gouvernorat + "، " + c.code_postal + ".\n" +
+            "الرجاء الرد بكلمة «نعم» لتأكيد الطلب.";
     }
 
     function messageConfirmation(c) {
@@ -479,11 +490,11 @@
             `<div><b>${somme(9)}</b>livre(s) 9ème</div>` +
             `<div><b>${somme(1)}</b>livre(s) 1ère sec.</div>`;
 
-        const compte = f => commandes.filter(c => f === "toutes" ? true : f === "actives" ? active(c) : c.statut === f).length;
+        const compte = f => f === "supprimees" ? supprimees.length : commandes.filter(c => f === "toutes" ? true : f === "actives" ? active(c) : c.statut === f).length;
         document.querySelectorAll("#cm-filtres button[data-f]").forEach(b => { b.querySelector("small").textContent = compte(b.dataset.f); });
         afficherArgent();
 
-        const vues = commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
+        const vues = filtre === "supprimees" ? supprimees : commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
         if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
 
         liste.innerHTML = vues.map(c => {
@@ -494,10 +505,27 @@
             const wa = numero + "?text=" + encodeURIComponent(messageConfirmation(c));
             const waCode = numero + "?text=" + encodeURIComponent(messageSuivi(c));
             const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
+            const smsConfirmation = "+" + numero + "?&body=" + encodeURIComponent(messageConfirmationSms(c));
+            const boutons = c.supprimee_le ? `
+                    <a href="tel:${esc(tel)}">📞 Appeler</a>
+                    <button type="button" class="modifier" data-restaurer="${c.id}">↩️ Restaurer</button>
+                    <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer définitivement</button>` : `
+                    <button type="button" class="modifier" data-modifier="${c.id}">✏️ Modifier</button>
+                    <a href="tel:${esc(tel)}">📞 Appeler</a>
+                    <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+                    <a href="sms:${esc(smsConfirmation)}">✉️ Confirmation par SMS</a>
+                    <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
+                    <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
+                    ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS : livre arrivé</button>` : ""}
+                    <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
+                    ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
+                    ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
+                    <button type="button" class="danger" data-corbeille="${c.id}">🗑️ Supprimer</button>`;
             return `<div class="cm-item ${esc(c.statut)}">
                 <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
                 <div class="cm-livres">${livres}
                     <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>
+                    ${c.supprimee_le ? `<span class="cm-tag supprimee">🗑️ ${new Date(c.supprimee_le).toLocaleDateString("fr-FR")}</span>` : ""}
                     <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
                     ${c.code_poste ? `<span class="cm-tag poste" title="Code du colis (Poste)">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></span>` : ""}
                     <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
@@ -506,16 +534,7 @@
                 <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)} — <bdi>${esc(c.code_postal)}</bdi></div>
                 ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
                 <div class="cm-boutons">
-                    <button type="button" class="modifier" data-modifier="${c.id}">✏️ Modifier</button>
-                    <a href="tel:${esc(tel)}">📞 Appeler</a>
-                    <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
-                    <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
-                    <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
-                    ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS : livre arrivé</button>` : ""}
-                    <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
-                    ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
-                    ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
-                    <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer</button>
+                    ${boutons}
                 </div>
             </div>`;
         }).join("");
@@ -718,8 +737,13 @@
         const sb = await client();
         let req;
         if (b.dataset.statut) req = sb.from("commandes_livres").update({ statut: b.dataset.statut }).eq("id", b.dataset.id);
+        if (b.dataset.corbeille) {
+            if (!confirm("Supprimer cette commande ? Elle restera dans « 🗑️ Supprimées ».")) return;
+            req = sb.from("commandes_livres").update({ supprimee_le: new Date().toISOString() }).eq("id", b.dataset.corbeille);
+        }
+        if (b.dataset.restaurer) req = sb.from("commandes_livres").update({ supprimee_le: null }).eq("id", b.dataset.restaurer);
         if (b.dataset.suppr) {
-            if (!confirm("Supprimer définitivement cette commande ?")) return;
+            if (!confirm("Supprimer définitivement cette commande ? Impossible de la retrouver ensuite.")) return;
             req = sb.from("commandes_livres").delete().eq("id", b.dataset.suppr);
         }
         if (!req) return;

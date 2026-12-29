@@ -47,6 +47,8 @@
     **Commandes par téléphone et modification (29/12/2026)** : dans `commandes-admin.html`, « ➕ Nouvelle commande par téléphone » (le client dicte, Faycel remplit ; insérée en `nouvelle` puis passée en `confirmee`,
     car la base n'accepte que `nouvelle` à la création) et « ✏️ Modifier » sur chaque commande (même fenêtre `#cm-dialogue` ; seuls les champs changés sont envoyés, `statut` et `code_suivi` ne bougent pas).
     « 📩 SMS : livre arrivé » (commandes envoyées ou arrivées) : bureau de poste pré-rempli avec la ville, puis ouverture de l'application SMS (`messageArrivee()`) ; rien n'est envoyé automatiquement.
+    « ✉️ Confirmation par SMS » (`messageConfirmationSms()`) : version courte du message WhatsApp, pour les clients sans WhatsApp.
+    « 🗑️ Supprimer » remplit `supprimee_le` : la commande sort des comptes, de l'argent et du suivi public, et reste dans le filtre « Supprimées » (restaurer, ou supprimer définitivement ; section 24 de `supabase/schema.sql`).
     Chaque commande a un `code_suivi` (8 caractères hexadécimaux aléatoires) ; sous la promo, `#suivi` (`suivi.js`) : le client tape le code et voit l'étape
     (fonction publique `suivi_commande(code)`, qui ne renvoie que statut, date et quantités ; section 21 de `supabase/schema.sql`).
   - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre

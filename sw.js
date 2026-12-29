@@ -2,7 +2,7 @@
 // PROFAYCEL — Service Worker (application installable)
 // =====================================================
 
-const CACHE_NAME = "profaycel-v88";
+const CACHE_NAME = "profaycel-v89";
 
 const PRECACHE = [
     "./",
