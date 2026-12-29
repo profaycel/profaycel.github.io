@@ -44,6 +44,9 @@
     `commandes-admin.html` montre le nombre de commandes sur chaque filtre et un bloc « Argent » (30 DT par livre + 3 DT de livraison par commande ; les coûts de fabrication et de poste ne sont JAMAIS écrits dans le dépôt, qui est public :
     ils sont dans la table `commandes_parametres` (`cle` = `fabrication` / `poste`, `valeur` ; administrateur seulement, section 22 de `supabase/schema.sql`), modifiables dans la page ; encaissé et bénéfice = « Livre récupéré », prévu = envoyées / à envoyer, perte = non récupérés). Côté public : 30 DT le livre + 3 DT de livraison.
     `code_poste` = code du colis de la Poste (`UP…TN`), visible seulement dans `commandes-admin.html`, jamais renvoyé par `suivi_commande`.
+    **Commandes par téléphone et modification (29/12/2026)** : dans `commandes-admin.html`, « ➕ Nouvelle commande par téléphone » (le client dicte, Faycel remplit ; insérée en `nouvelle` puis passée en `confirmee`,
+    car la base n'accepte que `nouvelle` à la création) et « ✏️ Modifier » sur chaque commande (même fenêtre `#cm-dialogue` ; seuls les champs changés sont envoyés, `statut` et `code_suivi` ne bougent pas).
+    « 📩 SMS : livre arrivé » (commandes envoyées ou arrivées) : bureau de poste pré-rempli avec la ville, puis ouverture de l'application SMS (`messageArrivee()`) ; rien n'est envoyé automatiquement.
     Chaque commande a un `code_suivi` (8 caractères hexadécimaux aléatoires) ; sous la promo, `#suivi` (`suivi.js`) : le client tape le code et voit l'étape
     (fonction publique `suivi_commande(code)`, qui ne renvoie que statut, date et quantités ; section 21 de `supabase/schema.sql`).
   - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre

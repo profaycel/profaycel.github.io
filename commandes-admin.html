@@ -55,6 +55,28 @@
         .cm-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .cm-boutons a, .cm-boutons button { padding: 7px 12px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; cursor: pointer; color: inherit; text-decoration: none; }
         .cm-boutons .danger { border-color: #fecaca; color: #b91c1c; }
+        .cm-boutons .modifier { border-color: #0c2548; font-weight: 700; }
+        .cm-ajouter { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #166534; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+        .cm-dialogue { width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); margin: auto; padding: 0; border: 0; border-radius: 16px; overflow-y: auto; box-sizing: border-box; }
+        .cm-dialogue::backdrop { background: rgba(12, 37, 72, .6); }
+        .cm-form { display: grid; gap: 12px; padding: 16px; }
+        .cm-form h2 { margin: 0; font-size: 1.25rem; }
+        .cm-form label { display: grid; gap: 4px; min-width: 0; font-size: 14px; font-weight: 700; color: #334155; }
+        .cm-form input, .cm-form select, .cm-form textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 16px; font-weight: 400; }
+        .cm-form .erreur { border-color: #dc2626; background: #fef2f2; }
+        .cm-form-ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .cm-form-livres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .cm-form-total { margin: 0; font-weight: 700; color: #166534; }
+        .cm-form-info { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 14px; }
+        .cm-form-erreur { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-weight: 700; }
+        .cm-form-info[hidden], .cm-form-erreur[hidden], .cm-form label[hidden] { display: none; }
+        .cm-form-cp { font-size: 14px; }
+        .cm-form-fin { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 10px 0; background: #fff; }
+        .cm-form-fin button { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+        .cm-form-fin button[type="submit"] { flex: 2; border-color: #166534; background: #166534; color: #fff; }
+        .cm-form-fin a { flex: 2; padding: 12px; border-radius: 10px; background: #166534; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+        .cm-sms-texte { margin: 0; padding: 12px; border-radius: 10px; background: #f0fdf4; color: #14532d; }
+        .cm-form-fin button:disabled { opacity: .6; }
     </style>
 </head>
 
@@ -169,6 +191,8 @@
 
                     <span class="student-label">COMMANDES</span>
 
+                    <button type="button" class="cm-ajouter" id="cm-ajouter">➕ Nouvelle commande par téléphone</button>
+
                     <div class="cm-filtres" id="cm-filtres">
                         <button type="button" data-f="actives" class="on">À traiter <small></small></button>
                         <button type="button" data-f="nouvelle">🆕 Nouvelles <small></small></button>
@@ -192,6 +216,87 @@
         </section>
 
     </main>
+
+<!-- Ajouter une commande dictée au téléphone / modifier une commande -->
+<dialog class="cm-dialogue" id="cm-dialogue" aria-labelledby="cm-form-titre">
+    <form class="cm-form" id="cm-form" novalidate>
+        <h2 id="cm-form-titre"></h2>
+        <label>Téléphone <input name="telephone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr"></label>
+        <p class="cm-form-info" id="cm-form-doublon" hidden></p>
+        <div class="cm-form-ligne">
+            <label>Prénom <input name="prenom" maxlength="60" autocomplete="off" dir="auto"></label>
+            <label>Nom <input name="nom" maxlength="60" autocomplete="off" dir="auto"></label>
+        </div>
+        <div class="cm-form-livres">
+            <label>7ème <input name="qte_7" type="number" min="0" max="20" step="1" inputmode="numeric"></label>
+            <label>8ème <input name="qte_8" type="number" min="0" max="20" step="1" inputmode="numeric"></label>
+            <label>9ème <input name="qte_9" type="number" min="0" max="20" step="1" inputmode="numeric"></label>
+            <label>1ère sec. <input name="qte_1" type="number" min="0" max="20" step="1" inputmode="numeric"></label>
+        </div>
+        <p class="cm-form-total" id="cm-form-total"></p>
+        <div class="cm-form-ligne">
+            <label>Gouvernorat
+                <select name="gouvernorat">
+                    <option value="">-- Choisir --</option>
+                    <option value="تونس">تونس</option>
+                    <option value="أريانة">أريانة</option>
+                    <option value="بن عروس">بن عروس</option>
+                    <option value="منوبة">منوبة</option>
+                    <option value="نابل">نابل</option>
+                    <option value="زغوان">زغوان</option>
+                    <option value="بنزرت">بنزرت</option>
+                    <option value="باجة">باجة</option>
+                    <option value="جندوبة">جندوبة</option>
+                    <option value="الكاف">الكاف</option>
+                    <option value="سليانة">سليانة</option>
+                    <option value="سوسة">سوسة</option>
+                    <option value="المنستير">المنستير</option>
+                    <option value="المهدية">المهدية</option>
+                    <option value="صفاقس">صفاقس</option>
+                    <option value="القيروان">القيروان</option>
+                    <option value="القصرين">القصرين</option>
+                    <option value="سيدي بوزيد">سيدي بوزيد</option>
+                    <option value="قابس">قابس</option>
+                    <option value="مدنين">مدنين</option>
+                    <option value="تطاوين">تطاوين</option>
+                    <option value="قفصة">قفصة</option>
+                    <option value="توزر">توزر</option>
+                    <option value="قبلي">قبلي</option>
+                </select>
+            </label>
+            <label>Ville / délégation <input name="ville" maxlength="60" autocomplete="off" dir="auto"></label>
+        </div>
+        <label>Adresse (rue, numéro, cité…) <input name="adresse" maxlength="200" autocomplete="off" dir="auto"></label>
+        <label>Code postal <input name="code_postal" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr"></label>
+        <a class="cm-form-cp" id="cm-form-cp" href="https://www.google.com/search?q=code+postal+Tunisie" target="_blank" rel="noopener">🔍 Chercher le code postal de cette ville</a>
+        <label>Remarque (facultatif) <textarea name="remarque" maxlength="500" rows="2" dir="auto"></textarea></label>
+        <label id="cm-form-poste">Code du colis, Poste (facultatif) <input name="code_poste" maxlength="20" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="UP123456789TN"></label>
+        <label id="cm-form-statut">Statut
+            <select name="statut">
+                <option value="confirmee">📞 Confirmée (le client est au téléphone)</option>
+                <option value="nouvelle">🆕 Nouvelle (à confirmer plus tard)</option>
+            </select>
+        </label>
+        <p class="cm-form-erreur" id="cm-form-erreur" role="alert" hidden></p>
+        <div class="cm-form-fin">
+            <button type="button" id="cm-form-annuler">Fermer</button>
+            <button type="submit" id="cm-form-ok">✅ Enregistrer</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- SMS « le livre est arrivé au bureau de poste » -->
+<dialog class="cm-dialogue" id="cm-sms" aria-labelledby="cm-sms-titre">
+    <div class="cm-form">
+        <h2 id="cm-sms-titre">📩 SMS : livre arrivé</h2>
+        <label>Bureau de poste <input id="cm-sms-bureau" maxlength="60" autocomplete="off" dir="auto"></label>
+        <p class="cm-sms-texte" id="cm-sms-texte" dir="rtl" lang="ar"></p>
+        <div class="cm-form-fin">
+            <button type="button" id="cm-sms-fermer">Fermer</button>
+            <a id="cm-sms-ouvrir" href="#">✉️ Ouvrir le SMS</a>
+        </div>
+    </div>
+</dialog>
 
 
 <footer class="footer">
@@ -344,6 +449,11 @@
             "الأستاذ فيصل";
     }
 
+    // SMS court : le livre attend au bureau de poste
+    function messageArrivee(c, bureau) {
+        return "السلام عليكم " + c.prenom + " " + c.nom + "، لقد وصل كتابك «المهندس الصغير» إلى مكتب بريد " + bureau + ". يمكنك الذهاب لاستلامه. الأستاذ فيصل";
+    }
+
     function messageConfirmation(c) {
         const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
             .map(n => "📚 " + NIVEAUX_AR[n] + " × " + c["qte_" + n]).join("\n");
@@ -356,6 +466,8 @@
             "تابع حالة طلبك من هنا: https://profaycel.github.io/index.html?suivi=" + c.code_suivi + "#suivi\n\n" +
             "شكرا لكم 🌷";
     }
+
+    const numeroComplet = tel => String(tel || "").replace(/^\+/, "").replace(/^(\d{8})$/, "216$1");
 
     function afficher() {
         const actives = commandes.filter(active);
@@ -378,7 +490,7 @@
             const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
                 .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
             const tel = String(c.telephone || "");
-            const numero = tel.replace(/^\+/, "").replace(/^(\d{8})$/, "216$1");
+            const numero = numeroComplet(tel);
             const wa = numero + "?text=" + encodeURIComponent(messageConfirmation(c));
             const waCode = numero + "?text=" + encodeURIComponent(messageSuivi(c));
             const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
@@ -394,10 +506,12 @@
                 <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)} — <bdi>${esc(c.code_postal)}</bdi></div>
                 ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
                 <div class="cm-boutons">
+                    <button type="button" class="modifier" data-modifier="${c.id}">✏️ Modifier</button>
                     <a href="tel:${esc(tel)}">📞 Appeler</a>
                     <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
                     <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
                     <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
+                    ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS : livre arrivé</button>` : ""}
                     <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
                     ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
                     ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
@@ -409,9 +523,177 @@
 
     document.getElementById("cm-filtres").addEventListener("click", function (e) {
         const b = e.target.closest("button[data-f]"); if (!b) return;
-        filtre = b.dataset.f;
-        this.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        choisirFiltre(b.dataset.f);
+    });
+
+    function choisirFiltre(f) {
+        filtre = f;
+        document.querySelectorAll("#cm-filtres button[data-f]").forEach(x => x.classList.toggle("on", x.dataset.f === f));
         afficher();
+    }
+
+    // ---------- SMS « livre arrivé » : ouvre l'application SMS, l'envoi reste manuel ----------
+    const dialogueSms = document.getElementById("cm-sms");
+    const bureauSms = document.getElementById("cm-sms-bureau");
+    const lienSms = document.getElementById("cm-sms-ouvrir");
+    let commandeSms = null;
+
+    function actualiserSms() {
+        const texte = messageArrivee(commandeSms, bureauSms.value.trim() || "…");
+        document.getElementById("cm-sms-texte").textContent = texte;
+        lienSms.href = "sms:+" + numeroComplet(commandeSms.telephone) + "?&body=" + encodeURIComponent(texte);
+    }
+
+    function ouvrirSms(c) {
+        commandeSms = c;
+        bureauSms.value = c.ville || "";
+        actualiserSms();
+        dialogueSms.showModal();
+    }
+
+    bureauSms.addEventListener("input", actualiserSms);
+    document.getElementById("cm-sms-fermer").addEventListener("click", () => dialogueSms.close());
+    lienSms.addEventListener("click", e => {
+        if (!bureauSms.value.trim()) { e.preventDefault(); bureauSms.focus(); return; }
+        dialogueSms.close();
+    });
+
+    // ---------- Formulaire : commande dictée au téléphone, ou modification ----------
+    const dialogue = document.getElementById("cm-dialogue");
+    const form = document.getElementById("cm-form");
+    const zoneErreur = document.getElementById("cm-form-erreur");
+    const doublon = document.getElementById("cm-form-doublon");
+    const QTES = ["qte_7", "qte_8", "qte_9", "qte_1"];
+    const TEXTES = ["telephone", "prenom", "nom", "gouvernorat", "ville", "adresse", "code_postal", "remarque", "code_poste"];
+    let modifiee = null; // commande en cours de modification (null = nouvelle commande)
+    let depart = "";     // contenu à l'ouverture, pour ne pas perdre une saisie par erreur
+
+    const champ = nom => form.elements[nom];
+    const chiffres = v => v.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    const contenu = () => JSON.stringify([...new FormData(form)]);
+    const normaliserTel = v => chiffres(v).replace(/[^\d+]/g, "").replace(/^00/, "+");
+    const finTel = v => normaliserTel(v || "").replace(/\D/g, "").slice(-8);
+
+    function actualiserForm() {
+        const n = QTES.reduce((t, q) => t + (parseInt(champ(q).value, 10) || 0), 0);
+        document.getElementById("cm-form-total").textContent = n > 0 ? `${n} livre(s) : ${dt(n * PRIX + LIVRAISON)} à payer, livraison comprise` : "";
+        document.getElementById("cm-form-cp").href = "https://www.google.com/search?q=" +
+            encodeURIComponent(["code postal Tunisie", champ("ville").value.trim(), champ("gouvernorat").value].filter(Boolean).join(" "));
+        const fin = finTel(champ("telephone").value);
+        const autres = fin.length === 8 ? commandes.filter(c => c !== modifiee && finTel(c.telephone) === fin) : [];
+        doublon.hidden = !autres.length;
+        doublon.textContent = autres.length ? "⚠️ Ce numéro a déjà : " + autres.map(c => `${c.prenom} ${c.nom} (${STATUTS[c.statut] || c.statut})`).join(", ") : "";
+    }
+
+    function ouvrirForm(c) {
+        modifiee = c;
+        form.reset();
+        form.querySelectorAll(".erreur").forEach(x => x.classList.remove("erreur"));
+        zoneErreur.hidden = true;
+        document.getElementById("cm-form-titre").textContent = c ? "✏️ Modifier la commande" : "➕ Nouvelle commande par téléphone";
+        document.getElementById("cm-form-poste").hidden = !c;
+        document.getElementById("cm-form-statut").hidden = !!c;
+        const gouvernorat = champ("gouvernorat");
+        gouvernorat.querySelectorAll("[data-ancien]").forEach(o => o.remove());
+        if (c) {
+            if (![...gouvernorat.options].some(o => o.value === c.gouvernorat)) {
+                const o = new Option(c.gouvernorat, c.gouvernorat);
+                o.dataset.ancien = "1";
+                gouvernorat.add(o);
+            }
+            TEXTES.forEach(n => { champ(n).value = c[n] || ""; });
+            QTES.forEach(q => { champ(q).value = c[q] || ""; });
+        }
+        actualiserForm();
+        depart = contenu();
+        dialogue.showModal();
+        dialogue.scrollTop = 0;
+    }
+
+    function fermerForm() {
+        if (contenu() !== depart && !confirm("Fermer sans enregistrer ?")) return;
+        dialogue.close();
+    }
+
+    function erreurForm(nom, message) {
+        zoneErreur.textContent = message;
+        zoneErreur.hidden = false;
+        if (nom) { champ(nom).classList.add("erreur"); champ(nom).focus(); }
+        return null;
+    }
+
+    function lireForm() {
+        const v = {};
+        TEXTES.forEach(n => { v[n] = champ(n).value.trim().replace(/\s+/g, " "); });
+        v.telephone = normaliserTel(v.telephone);
+        v.code_postal = chiffres(v.code_postal);
+        v.code_poste = v.code_poste.replace(/\s/g, "").toUpperCase() || null;
+        // La remarque garde ses retours à la ligne
+        v.remarque = champ("remarque").value.trim() || null;
+        for (const q of QTES) {
+            const n = champ(q).value === "" && !champ(q).validity.badInput ? 0 : Number(champ(q).value || NaN);
+            if (!Number.isInteger(n) || n < 0 || n > 20) return erreurForm(q, "Nombre de livres : de 0 à 20.");
+            v[q] = n;
+        }
+        if (!/^\+?[0-9]{8,15}$/.test(v.telephone)) return erreurForm("telephone", "Numéro de téléphone invalide (8 chiffres).");
+        if (v.prenom.length < 2) return erreurForm("prenom", "Écrivez le prénom.");
+        if (v.nom.length < 2) return erreurForm("nom", "Écrivez le nom.");
+        if (!QTES.some(q => v[q] > 0)) return erreurForm("qte_7", "Choisissez au moins un livre.");
+        if (!v.gouvernorat) return erreurForm("gouvernorat", "Choisissez le gouvernorat.");
+        if (v.ville.length < 2) return erreurForm("ville", "Écrivez la ville.");
+        if (v.adresse.length < 4) return erreurForm("adresse", "Écrivez l'adresse complète.");
+        if (!/^[0-9]{4}$/.test(v.code_postal)) return erreurForm("code_postal", "Code postal invalide (4 chiffres).");
+        if (v.code_poste && !/^[A-Z]{2}[0-9]{9}[A-Z]{2}$/.test(v.code_poste)) return erreurForm("code_poste", "Code du colis invalide (exemple : UP123456789TN).");
+        return v;
+    }
+
+    document.getElementById("cm-ajouter").addEventListener("click", () => ouvrirForm(null));
+    document.getElementById("cm-form-annuler").addEventListener("click", fermerForm);
+    dialogue.addEventListener("cancel", e => { e.preventDefault(); fermerForm(); });
+    form.addEventListener("input", e => { e.target.classList.remove("erreur"); zoneErreur.hidden = true; actualiserForm(); });
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const ok = document.getElementById("cm-form-ok");
+        if (ok.disabled) return;
+        zoneErreur.hidden = true;
+        const v = lireForm();
+        if (!v) return;
+        ok.disabled = true;
+        try {
+            const sb = await client();
+            if (modifiee) {
+                // Seuls les champs changés sont envoyés ; statut et code de suivi restent les mêmes
+                const change = {};
+                [...TEXTES, ...QTES].forEach(n => { if (v[n] !== (modifiee[n] ?? null)) change[n] = v[n]; });
+                if (Object.keys(change).length) {
+                    const { data, error } = await sb.from("commandes_livres").update(change).eq("id", modifiee.id).select("id");
+                    if (error) throw error;
+                    if (!data || !data.length) throw new Error("Commande introuvable. Rechargez la page.");
+                }
+                dialogue.close();
+                showToast("Commande modifiée ✅", "success");
+            } else {
+                delete v.code_poste;
+                // La base n'accepte que « nouvelle » à la création : la confirmation se fait juste après
+                const { data, error } = await sb.from("commandes_livres").insert(v).select("id").single();
+                if (error) throw error;
+                let rate = null;
+                if (champ("statut").value === "confirmee") {
+                    rate = (await sb.from("commandes_livres").update({ statut: "confirmee" }).eq("id", data.id)).error;
+                }
+                dialogue.close();
+                choisirFiltre("actives");
+                if (rate) { console.error(rate); showToast("Commande ajoutée, mais restée « Nouvelle » : touchez « Confirmée ».", "warning"); }
+                else showToast("Commande ajoutée ✅", "success");
+            }
+            await charger();
+        } catch (err) {
+            console.error(err);
+            erreurForm(null, "Non enregistré : " + (err.message || "réessayez."));
+        } finally {
+            ok.disabled = false;
+        }
     });
 
     liste.addEventListener("click", async function (e) {
@@ -421,6 +703,16 @@
             const texte = `${c.prenom} ${c.nom}\n${c.adresse}\n${c.code_postal} ${c.ville}، ${c.gouvernorat}\n${c.telephone}`;
             try { await navigator.clipboard.writeText(texte); showToast("Adresse copiée ✅", "success"); }
             catch (err) { prompt("Adresse :", texte); }
+            return;
+        }
+        if (b.dataset.sms) {
+            const c = commandes.find(x => String(x.id) === b.dataset.sms);
+            if (c) ouvrirSms(c);
+            return;
+        }
+        if (b.dataset.modifier) {
+            const c = commandes.find(x => String(x.id) === b.dataset.modifier);
+            if (c) ouvrirForm(c);
             return;
         }
         const sb = await client();
