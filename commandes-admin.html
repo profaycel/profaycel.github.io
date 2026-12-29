@@ -31,6 +31,8 @@
         .cm-tag.envoyee { background: #dcfce7; color: #166534; }
         .cm-tag.annulee { background: #f1f5f9; color: #64748b; }
         .cm-tag.etudiee { background: #ede9fe; color: #5b21b6; }
+        .cm-tag.arrivee { background: #fef9c3; color: #854d0e; }
+        .cm-tag.poste { background: #f1f5f9; color: #0c2548; }
         .cm-tag.livree { background: #bbf7d0; color: #14532d; }
         .cm-tag.non_recue { background: #ffedd5; color: #9a3412; }
         .cm-tag.injoignable { background: #fce7f3; color: #9d174d; }
@@ -174,6 +176,7 @@
                         <button type="button" data-f="injoignable">📵 Pas de réponse <small></small></button>
                         <button type="button" data-f="confirmee">📞 Confirmées <small></small></button>
                         <button type="button" data-f="envoyee">📦 Envoyées <small></small></button>
+                        <button type="button" data-f="arrivee">🏤 Arrivées au bureau <small></small></button>
                         <button type="button" data-f="livree">✅ Livre récupéré <small></small></button>
                         <button type="button" data-f="non_recue">📭 Livre non récupéré <small></small></button>
                         <button type="button" data-f="annulee">✖ Annulées <small></small></button>
@@ -249,8 +252,8 @@
     let commandes = [];
     let filtre = "actives";
     const esc = echapperHtml;
-    const STATUTS = { nouvelle: "🆕 Nouvelle", etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annulée" };
-    const BOUTONS = { etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annuler" };
+    const STATUTS = { nouvelle: "🆕 Nouvelle", etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", arrivee: "🏤 Arrivée au bureau", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annulée" };
+    const BOUTONS = { etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", arrivee: "🏤 Arrivée au bureau", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annuler" };
     const ACTIVES = ["nouvelle", "etudiee", "injoignable", "confirmee"];
     const active = c => ACTIVES.includes(c.statut);
     // Prix public : 30 DT par livre + 3 DT de livraison. Les coûts ne sont jamais écrits dans le code :
@@ -295,7 +298,7 @@
             return { n: cs.length, livres, recette, cout, benef: recette - cout };
         };
         const recup = bilan(["livree"]);
-        const route = bilan(["envoyee"]);
+        const route = bilan(["envoyee", "arrivee"]);
         const perdu = bilan(["non_recue"]);
         const attente = bilan(ACTIVES);
         const perte = perdu.livres * FABRICATION + perdu.n * POSTE;
@@ -384,6 +387,7 @@
                 <div class="cm-livres">${livres}
                     <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>
                     <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
+                    ${c.code_poste ? `<span class="cm-tag poste" title="Code du colis (Poste)">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></span>` : ""}
                     <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
                 </div>
                 <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>

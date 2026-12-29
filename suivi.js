@@ -19,7 +19,8 @@
         ["etudiee", "Votre dossier a été étudié"],
         ["confirmee", "Commande confirmée"],
         ["envoyee", "Livre envoyé"],
-        ["livree", "Livre arrivé"]
+        ["arrivee", "Livre arrivé au bureau de poste"],
+        ["livree", "Livre récupéré"]
     ];
     const LIVRES = { 7: "7ème année de base", 8: "8ème année de base", 9: "9ème année de base", 1: "1ère année secondaire" };
 
