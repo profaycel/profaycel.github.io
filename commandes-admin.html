@@ -81,6 +81,15 @@
         .cm-trouve-info { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: #475569; }
         .cm-trouve .cm-item { opacity: 1; background: #fff; }
         .cm-statut { display: block; margin: 8px 0; padding: 10px 12px; border-radius: 10px; font-size: 1.1rem; }
+        .cm-attente { margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; overflow: hidden; }
+        .cm-attente-nom { display: block; padding: 12px 14px; color: #0c2548; text-decoration: none; }
+        button.cm-attente-nom { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+        .cm-attente-nom:active { background: #eff6ff; }
+        .cm-attente-nom b { display: block; margin-bottom: 4px; font-size: 1.1rem; }
+        .cm-attente-lien { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; color: #1e40af; }
+        .cm-attente .cm-boutons { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0 10px 10px; }
+        .cm-attente .cm-boutons > * { padding: 8px 4px; font-size: 13px; text-align: center; }
+        a.cm-tag.poste { text-decoration: underline; }
         .cm-actions summary { padding: 8px 0; font-weight: 700; color: #1e40af; cursor: pointer; }
     </style>
 </head>
@@ -175,6 +184,16 @@
 
                     <input type="search" class="cm-recherche" id="cm-recherche" placeholder="🔍 Nom ou téléphone / الاسم" aria-label="Chercher une commande par nom ou téléphone" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" dir="auto">
                     <div class="cm-trouve" id="cm-trouve" aria-live="polite"></div>
+
+                </section>
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">PAS ENCORE RÉCUPÉRÉS</span>
+                    <h2>Livres envoyés que le client n'a pas encore pris : <span id="cm-attente-n">…</span></h2>
+                    <p class="cm-cout">Touchez un nom : le suivi de la Poste s'ouvre avec la situation du colis aujourd'hui. Revenez ensuite ici pour changer le statut si besoin.</p>
+
+                    <div id="cm-attente"><p>Chargement…</p></div>
 
                 </section>
 
@@ -509,11 +528,37 @@
         document.querySelectorAll("#cm-filtres button[data-f]").forEach(b => { b.querySelector("small").textContent = compte(b.dataset.f); });
         afficherArgent();
         afficherRecherche();
+        afficherAttente();
 
         const vues = filtre === "supprimees" ? supprimees : commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
         if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
 
         liste.innerHTML = vues.map(c => carte(c)).join("");
+    }
+
+    // Suivi public de la Poste. En http et sans www : le certificat https de ce serveur est incomplet.
+    // Le serveur ne répond que depuis la Tunisie : on ouvre la page, le site ne peut pas la lire lui-même.
+    const lienPoste = code => "http://rapidposte.poste.tn/fr/Item_Events.asp?ItemId=" + encodeURIComponent(code);
+
+    // Colis envoyés mais pas encore pris : ceux qui attendent au bureau d'abord
+    const attente = document.getElementById("cm-attente");
+    const ATTENTE = ["arrivee", "envoyee", "non_recue"];
+    function afficherAttente() {
+        const cs = commandes.filter(c => ATTENTE.includes(c.statut)).sort((a, b) => ATTENTE.indexOf(a.statut) - ATTENTE.indexOf(b.statut));
+        document.getElementById("cm-attente-n").textContent = cs.length;
+        attente.innerHTML = cs.map(c => {
+            const infos = `<b dir="auto">${esc(c.prenom)} ${esc(c.nom)}</b>
+                <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut]}</span> <span dir="auto">${esc(c.ville)}</span>`;
+            return `<div class="cm-attente">
+                ${c.code_poste
+                    ? `<a class="cm-attente-nom" href="${esc(lienPoste(c.code_poste))}" target="_blank" rel="noopener noreferrer">${infos}<span class="cm-attente-lien">📮 Voir le colis à la Poste (<bdi dir="ltr">${esc(c.code_poste)}</bdi>)</span></a>`
+                    : `<button type="button" class="cm-attente-nom" data-modifier="${c.id}">${infos}<span class="cm-attente-lien">✏️ Pas de code du colis : touchez pour l'ajouter</span></button>`}
+                <div class="cm-boutons">
+                    <a href="tel:${esc(c.telephone)}">📞 Appeler</a>
+                    ${["arrivee", "livree", "non_recue"].filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
+                </div>
+            </div>`;
+        }).join("") || "<p>Tous les livres envoyés ont été récupérés ✅</p>";
     }
 
     // Une commande. « trouvee » : résultat de recherche, statut en grand et boutons repliés
@@ -548,7 +593,7 @@
                 ${trouvee ? "" : `<span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>`}
                 ${c.supprimee_le ? `<span class="cm-tag supprimee">🗑️ ${new Date(c.supprimee_le).toLocaleDateString("fr-FR")}</span>` : ""}
                 <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
-                ${c.code_poste ? `<span class="cm-tag poste" title="Code du colis (Poste)">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></span>` : ""}
+                ${c.code_poste ? `<a class="cm-tag poste" title="Suivre le colis à la Poste" href="${esc(lienPoste(c.code_poste))}" target="_blank" rel="noopener noreferrer">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></a>` : ""}
                 <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
             </div>
             <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>
@@ -796,7 +841,7 @@
         }
     });
 
-    [liste, trouve].forEach(zone => zone.addEventListener("click", async function (e) {
+    [liste, trouve, attente].forEach(zone => zone.addEventListener("click", async function (e) {
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.copier) {
             const c = commandes.find(x => String(x.id) === b.dataset.copier); if (!c) return;
