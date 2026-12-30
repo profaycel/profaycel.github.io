@@ -49,6 +49,7 @@
     « 📩 SMS : livre arrivé » (commandes envoyées ou arrivées) : bureau de poste pré-rempli avec la ville, puis ouverture de l'application SMS (`messageArrivee()`) ; rien n'est envoyé automatiquement.
     « ✉️ Confirmation par SMS » (`messageConfirmationSms()`) : version courte du message WhatsApp, pour les clients sans WhatsApp.
     « 🗑️ Supprimer » remplit `supprimee_le` : la commande sort des comptes, de l'argent et du suivi public, et reste dans le filtre « Supprimées » (restaurer, ou supprimer définitivement ; section 24 de `supabase/schema.sql`).
+    **Recherche (30/12/2026)** : carte « RECHERCHE » en haut de `commandes-admin.html` (`chercher()`) : nom en arabe ou en latin (orthographe approchée, par les consonnes), téléphone ou code de suivi, dans toutes les commandes quel que soit le statut (supprimées comprises) ; statut affiché en grand, boutons repliés sous « Actions ».
     Chaque commande a un `code_suivi` (8 caractères hexadécimaux aléatoires) ; sous la promo, `#suivi` (`suivi.js`) : le client tape le code et voit l'étape
     (fonction publique `suivi_commande(code)`, qui ne renvoie que statut, date et quantités ; section 21 de `supabase/schema.sql`).
   - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre

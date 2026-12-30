@@ -77,6 +77,11 @@
         .cm-form-fin a { flex: 2; padding: 12px; border-radius: 10px; background: #166534; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
         .cm-sms-texte { margin: 0; padding: 12px; border-radius: 10px; background: #f0fdf4; color: #14532d; }
         .cm-form-fin button:disabled { opacity: .6; }
+        .cm-recherche { width: 100%; box-sizing: border-box; padding: 14px; border: 2px solid #0c2548; border-radius: 12px; background: #fff; color: #0f172a; font: inherit; font-size: 17px; }
+        .cm-trouve-info { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: #475569; }
+        .cm-trouve .cm-item { opacity: 1; background: #fff; }
+        .cm-statut { display: block; margin: 8px 0; padding: 10px 12px; border-radius: 10px; font-size: 1.1rem; }
+        .cm-actions summary { padding: 8px 0; font-weight: 700; color: #1e40af; cursor: pointer; }
     </style>
 </head>
 
@@ -162,6 +167,16 @@
         <section class="student-dashboard">
 
             <div class="container">
+
+                <section class="student-welcome-card is-stacked">
+
+                    <span class="student-label">RECHERCHE</span>
+                    <h2>Où en est la commande de… ?</h2>
+
+                    <input type="search" class="cm-recherche" id="cm-recherche" placeholder="🔍 Nom ou téléphone / الاسم" aria-label="Chercher une commande par nom ou téléphone" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" dir="auto">
+                    <div class="cm-trouve" id="cm-trouve" aria-live="polite"></div>
+
+                </section>
 
                 <section class="student-welcome-card is-stacked">
 
@@ -493,52 +508,118 @@
         const compte = f => f === "supprimees" ? supprimees.length : commandes.filter(c => f === "toutes" ? true : f === "actives" ? active(c) : c.statut === f).length;
         document.querySelectorAll("#cm-filtres button[data-f]").forEach(b => { b.querySelector("small").textContent = compte(b.dataset.f); });
         afficherArgent();
+        afficherRecherche();
 
         const vues = filtre === "supprimees" ? supprimees : commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
         if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
 
-        liste.innerHTML = vues.map(c => {
-            const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
-                .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
-            const tel = String(c.telephone || "");
-            const numero = numeroComplet(tel);
-            const wa = numero + "?text=" + encodeURIComponent(messageConfirmation(c));
-            const waCode = numero + "?text=" + encodeURIComponent(messageSuivi(c));
-            const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
-            const smsConfirmation = "+" + numero + "?&body=" + encodeURIComponent(messageConfirmationSms(c));
-            const boutons = c.supprimee_le ? `
-                    <a href="tel:${esc(tel)}">📞 Appeler</a>
-                    <button type="button" class="modifier" data-restaurer="${c.id}">↩️ Restaurer</button>
-                    <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer définitivement</button>` : `
-                    <button type="button" class="modifier" data-modifier="${c.id}">✏️ Modifier</button>
-                    <a href="tel:${esc(tel)}">📞 Appeler</a>
-                    <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
-                    <a href="sms:${esc(smsConfirmation)}">✉️ Confirmation par SMS</a>
-                    <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
-                    <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
-                    ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS : livre arrivé</button>` : ""}
-                    <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
-                    ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
-                    ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
-                    <button type="button" class="danger" data-corbeille="${c.id}">🗑️ Supprimer</button>`;
-            return `<div class="cm-item ${esc(c.statut)}">
-                <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
-                <div class="cm-livres">${livres}
-                    <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>
-                    ${c.supprimee_le ? `<span class="cm-tag supprimee">🗑️ ${new Date(c.supprimee_le).toLocaleDateString("fr-FR")}</span>` : ""}
-                    <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
-                    ${c.code_poste ? `<span class="cm-tag poste" title="Code du colis (Poste)">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></span>` : ""}
-                    <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
-                </div>
-                <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>
-                <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)} — <bdi>${esc(c.code_postal)}</bdi></div>
-                ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
-                <div class="cm-boutons">
-                    ${boutons}
-                </div>
-            </div>`;
-        }).join("");
+        liste.innerHTML = vues.map(c => carte(c)).join("");
     }
+
+    // Une commande. « trouvee » : résultat de recherche, statut en grand et boutons repliés
+    function carte(c, trouvee) {
+        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
+            .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
+        const tel = String(c.telephone || "");
+        const numero = numeroComplet(tel);
+        const wa = numero + "?text=" + encodeURIComponent(messageConfirmation(c));
+        const waCode = numero + "?text=" + encodeURIComponent(messageSuivi(c));
+        const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
+        const smsConfirmation = "+" + numero + "?&body=" + encodeURIComponent(messageConfirmationSms(c));
+        const boutons = c.supprimee_le ? `
+                <a href="tel:${esc(tel)}">📞 Appeler</a>
+                <button type="button" class="modifier" data-restaurer="${c.id}">↩️ Restaurer</button>
+                <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer définitivement</button>` : `
+                <button type="button" class="modifier" data-modifier="${c.id}">✏️ Modifier</button>
+                <a href="tel:${esc(tel)}">📞 Appeler</a>
+                <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+                <a href="sms:${esc(smsConfirmation)}">✉️ Confirmation par SMS</a>
+                <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
+                <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
+                ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS : livre arrivé</button>` : ""}
+                <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
+                ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
+                ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
+                <button type="button" class="danger" data-corbeille="${c.id}">🗑️ Supprimer</button>`;
+        return `<div class="cm-item ${esc(c.statut)}">
+            <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
+            ${trouvee ? `<strong class="cm-tag cm-statut ${c.supprimee_le ? "supprimee" : esc(c.statut)}">${c.supprimee_le ? "🗑️ Supprimée, était : " : ""}${STATUTS[c.statut] || esc(c.statut)}</strong>` : ""}
+            <div class="cm-livres">${livres}
+                ${trouvee ? "" : `<span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>`}
+                ${c.supprimee_le ? `<span class="cm-tag supprimee">🗑️ ${new Date(c.supprimee_le).toLocaleDateString("fr-FR")}</span>` : ""}
+                <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
+                ${c.code_poste ? `<span class="cm-tag poste" title="Code du colis (Poste)">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></span>` : ""}
+                <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+            </div>
+            <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>
+            <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)} — <bdi>${esc(c.code_postal)}</bdi></div>
+            ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
+            ${trouvee ? "<details class=\"cm-actions\"><summary>Actions</summary>" : ""}
+            <div class="cm-boutons">
+                ${boutons}
+            </div>
+            ${trouvee ? "</details>" : ""}
+        </div>`;
+    }
+
+    // ---------- Recherche par nom (arabe ou latin, orthographe approchée), téléphone ou code de suivi ----------
+    const recherche = document.getElementById("cm-recherche");
+    const trouve = document.getElementById("cm-trouve");
+
+    // Même écriture : sans accents ni voyelles brèves, أ إ آ = ا, ى = ي, ة = ه
+    const simple = t => chiffres(String(t || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^a-z0-9\u0621-\u064a]+/g, " ").trim();
+
+    // Même son : on garde les consonnes, communes à l'arabe et au latin (« خليفي » = « Khelifi » = klf)
+    const SONS = { "ب": "b", "ت": "t", "ث": "t", "ط": "t", "ج": "j", "ح": "h", "ه": "h", "خ": "k", "ق": "k", "ك": "k", "غ": "k", "د": "d", "ذ": "d", "ض": "d", "ظ": "d",
+        "ر": "r", "ز": "s", "س": "s", "ص": "s", "ش": "x", "ف": "f", "ل": "l", "م": "m", "ن": "n" };
+    const son = mot => /[\u0621-\u064a]/.test(mot)
+        ? mot.replace(/لل/g, "ل").replace(/./g, l => SONS[l] || "")
+        : mot.replace(/x/g, "ks").replace(/ch|sh/g, "x").replace(/kh|gh|[59qg]/g, "k").replace(/7/g, "h").replace(/dj/g, "j").replace(/ph|v/g, "f")
+            .replace(/th/g, "t").replace(/dh/g, "d").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/p/g, "b").replace(/z/g, "s")
+            .replace(/([a-z])\1+/g, "$1").replace(/[^bdfhjklmnrstx]/g, "");
+    // Avec et sans l'article (اليعقوبي / El Yaakoubi / Yaakoubi), avec et sans h final (فاطمة / Fatma, صالح / Salah)
+    const sons = mot => [mot, mot.replace(/^(ال|el|al)(?=..)/, "")].map(son).flatMap(x => [x, x.replace(/h$/, "")]).filter(Boolean);
+
+    function chercher(texte) {
+        const q = simple(texte);
+        const mots = q.split(" ").filter(Boolean);
+        if (!mots.length) return null;
+        const toutes = [...commandes, ...supprimees];
+        const numero = q.replace(/ /g, "");
+        if (/^\d+$/.test(numero)) {
+            const fin = numero.replace(/^(00)?216(?=\d{8}$)/, "");
+            return { exacts: fin.length < 3 ? [] : toutes.filter(c => normaliserTel(c.telephone || "").includes(fin) || (fin.length === 8 && c.code_suivi === fin)), proches: [] };
+        }
+        const exacts = [], proches = [];
+        const qSons = mots.filter(m => !/^(el|al|ال)$/.test(m)).map(sons);
+        const qColle = son(numero).replace(/h$/, "");
+        toutes.forEach(c => {
+            const nom = simple(c.prenom + " " + c.nom);
+            if (mots.every(m => nom.includes(m)) || (numero.length === 8 && String(c.code_suivi || "").toLowerCase() === numero)) { exacts.push(c); return; }
+            const nomSons = nom.split(" ").flatMap(sons);
+            // Un son trop court (« علي » = l) doit être identique, sinon le début du mot suffit
+            const parMot = qSons.length && qSons.every(v => v.some(x => nomSons.some(y => x.length < 3 ? y === x : y.startsWith(x))));
+            const colle = qColle.length >= 3 && nom.split(" ").some((_, i, t) => t.slice(i).map(son).join("").startsWith(qColle)); // « عبد الله » / « Abdallah »
+            if (parMot || colle) proches.push(c);
+        });
+        // Les noms qui commencent par le texte tapé d'abord
+        const debut = c => (" " + simple(c.prenom + " " + c.nom)).includes(" " + q) ? 0 : 1;
+        exacts.sort((a, b) => debut(a) - debut(b));
+        return { exacts, proches };
+    }
+
+    function afficherRecherche() {
+        const r = chercher(recherche.value);
+        if (!r) { trouve.innerHTML = ""; return; }
+        const bloc = (titre, cs) => cs.length ? `<p class="cm-trouve-info">${titre}</p>` + cs.map(c => carte(c, true)).join("") : "";
+        trouve.innerHTML = bloc(`${r.exacts.length} commande(s) trouvée(s)`, r.exacts) + bloc(`Noms qui se ressemblent : ${r.proches.length}`, r.proches)
+            || `<p class="cm-trouve-info">Aucune commande trouvée. Essayez le nom seul, ou le numéro de téléphone.</p>`;
+    }
+
+    recherche.addEventListener("input", afficherRecherche);
+    // Touche « Rechercher » du téléphone : ferme le clavier pour voir les résultats
+    recherche.addEventListener("keydown", e => { if (e.key === "Enter") recherche.blur(); });
 
     document.getElementById("cm-filtres").addEventListener("click", function (e) {
         const b = e.target.closest("button[data-f]"); if (!b) return;
@@ -715,7 +796,7 @@
         }
     });
 
-    liste.addEventListener("click", async function (e) {
+    [liste, trouve].forEach(zone => zone.addEventListener("click", async function (e) {
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.copier) {
             const c = commandes.find(x => String(x.id) === b.dataset.copier); if (!c) return;
@@ -750,7 +831,7 @@
         const { error } = await req;
         if (error) { console.error(error); showToast(error.message, "error"); return; }
         charger();
-    });
+    }));
 
     charger();
     chargerCouts();
