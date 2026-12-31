@@ -551,6 +551,18 @@
             "الأستاذ فيصل";
     }
 
+    // SMS « nous avons envoyé votre livre » : livre, niveau(x), adresse et lien de suivi (texte validé par Faycel le 31/12/2026)
+    function messageEnvoi(c) {
+        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0).map(n => NIVEAUX_AR[n] + " × " + c["qte_" + n]).join("، ");
+        const lieu = [c.adresse, c.ville, c.gouvernorat === c.ville ? "" : c.gouvernorat].filter(Boolean).join("، ");
+        return "مرحبا " + c.prenom + " " + c.nom + "،\n" +
+            "لقد تم إرسال كتاب «المهندس الصغير»، " + livres + "، إلى العنوان: " + lieu + " " + c.code_postal + ".\n" +
+            "ستصلك رسالة عند وصوله إلى مكتب البريد.\n" +
+            "يمكنك متابعة حالة طلبك بالرمز " + c.code_suivi + " في الموقع:\n" +
+            "https://profaycel.github.io/index.html?suivi=" + c.code_suivi + "#suivi\n" +
+            "الأستاذ فيصل";
+    }
+
     // SMS court : le livre attend au bureau de poste
     function messageArrivee(c, bureau) {
         return "السلام عليكم " + c.prenom + " " + c.nom + "، لقد وصل كتابك «المهندس الصغير» إلى مكتب بريد " + bureau + ". يمكنك الذهاب لاستلامه. الأستاذ فيصل";
@@ -721,6 +733,7 @@
         const waCode = numero + "?text=" + encodeURIComponent(messageSuivi(c));
         const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
         const smsConfirmation = "+" + numero + "?&body=" + encodeURIComponent(messageConfirmationSms(c));
+        const smsEnvoi = "+" + numero + "?&body=" + encodeURIComponent(messageEnvoi(c));
         const boutons = c.supprimee_le ? `
                 <a href="tel:${esc(tel)}">📞 اتصال</a>
                 <button type="button" class="modifier" data-restaurer="${c.id}">↩️ استرجاع</button>
@@ -732,6 +745,7 @@
                 <a href="sms:${esc(smsConfirmation)}">✉️ تأكيد بـ SMS</a>
                 <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 الرمز بواتساب</a>
                 <a href="sms:${esc(sms)}">✉️ الرمز بـ SMS</a>
+                ${c.statut === "envoyee" ? `<a href="sms:${esc(smsEnvoi)}">📦 SMS: أرسلنا كتابك</a>` : ""}
                 ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS: وصل الكتاب</button>` : ""}
                 <button type="button" data-copier="${c.id}">📋 نسخ العنوان</button>
                 ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
