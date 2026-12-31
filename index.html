@@ -12,7 +12,7 @@
         content="Professeur Faycel Khlifi (الأستاذ فيصل الخليفي) : cours de mathématiques et de technologie en salle et à distance, 7ème, 8ème, 9ème année de base et 1ère secondaire. دروس رياضيات وتكنولوجيا حضورية وعن بعد.">
 
     <link rel="stylesheet" href="style.css?v=19">
-    <link rel="stylesheet" href="home.css?v=20">
+    <link rel="stylesheet" href="home.css?v=21">
     <link rel="stylesheet" href="honneur.css?v=3">
     <link rel="canonical" href="https://profaycel.github.io/">
     <meta name="keywords" content="Profaycel, Faycel Khlifi, فيصل الخليفي, الأستاذ فيصل, cours maths Tunisie, cours à distance, رياضيات, تكنولوجيا, دروس خصوصية, 7 أساسي, 8 أساسي, 9 أساسي">
@@ -175,7 +175,7 @@
 
                 <div class="hm-suivi" id="suivi">
                     <h3>🔎 Suivre ma commande</h3>
-                    <p>Entrez le code envoyé sur votre téléphone.</p>
+                    <p>Entrez le code reçu après votre commande.</p>
                     <form class="hm-suivi-form" id="suivi-form" autocomplete="off">
                         <input type="text" id="suivi-code" maxlength="8" placeholder="Code (8 caractères)" aria-label="Code de suivi" dir="ltr" autocapitalize="characters" spellcheck="false" required>
                         <button type="submit" class="hm-promo-btn" id="suivi-btn">Voir l'état</button>
@@ -267,6 +267,14 @@
                     <div class="cmd-merci-ic">✅</div>
                     <h3>Commande reçue, merci !</h3>
                     <p>Le professeur vous appelle bientôt pour confirmer, puis le livre part par la poste.</p>
+                    <div class="cmd-code">
+                        <p class="cmd-code-titre">🔑 Votre code de suivi</p>
+                        <div class="cmd-code-ligne">
+                            <strong id="cmd-code" dir="ltr"></strong>
+                            <button type="button" id="cmd-copier">📋 Copier</button>
+                        </div>
+                        <p class="cmd-code-info">Enregistrez ce code dans votre téléphone pour suivre l'état de votre commande.</p>
+                    </div>
                     <button type="button" class="hm-promo-btn" id="cmd-ok">OK</button>
                 </div>
 
@@ -603,10 +611,10 @@
 
 
     <script src="honneur.js?v=1"></script>
-    <script src="i18n.js?v=25"></script>
+    <script src="i18n.js?v=26"></script>
     <script src="script.js?v=40"></script>
     <script src="acces.js?v=3"></script>
-    <script src="commande.js?v=5"></script>
+    <script src="commande.js?v=6"></script>
     <script src="suivi.js?v=4"></script>
 
 </body>

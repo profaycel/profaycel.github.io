@@ -58,6 +58,8 @@
     « سلّمته الكتاب » la passe en `livree`, sans frais de poste dans l'argent. Le client voit toujours « confirmée » puis « livrée » dans son suivi.
     Chaque commande a un `code_suivi` (8 caractères hexadécimaux aléatoires) ; sous la promo, `#suivi` (`suivi.js`) : le client tape le code et voit l'étape
     (fonction publique `suivi_commande(code)`, qui ne renvoie que statut, date et quantités ; section 21 de `supabase/schema.sql`).
+    **Code affiché après la commande (31/12/2026)** : le code est créé dans `commande.js` (`nouveauCode()`, même format), envoyé avec la commande
+    et montré dans `#cmd-merci` avec « 📋 Copier » (un visiteur n'a pas le droit de relire sa commande dans la base).
   - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre
     (rien à voir avec `commandes_livres`). Liste des élèves `mode = 'presentiel'` actifs, par classe : « Livre pris » et « Payé », chacun avec sa date (modifiable).
     Table `livres_presentiel` (`eleve_id`, `edition`, `pris_le`, `paye_le` ; administrateur seulement ; section 20 de `supabase/schema.sql`).
