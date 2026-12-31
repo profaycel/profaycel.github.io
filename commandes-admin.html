@@ -90,6 +90,49 @@
         .cm-attente .cm-boutons { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0 10px 10px; }
         .cm-attente .cm-boutons > * { padding: 8px 4px; font-size: 13px; text-align: center; }
         a.cm-tag.poste { text-decoration: underline; }
+        /* Page courte : titre compact, puis des cases à ouvrir une par une */
+        .student-dashboard-hero.cm-hero { padding: 22px 0; }
+        .cm-hero h1 { font-size: 1.8rem; line-height: 1.3; letter-spacing: 0; }
+        .cm-page { padding: 22px 0 60px; }
+        .cm-page .student-welcome-card { gap: 12px; padding: 18px; margin-bottom: 16px; }
+        .cm-page .student-welcome-card h2 { font-size: 1.35rem; line-height: 1.4; letter-spacing: 0; }
+        .cm-page [hidden] { display: none; }
+        .cm-cases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+        .cm-case { display: grid; gap: 2px; justify-items: center; align-content: center; padding: 14px 8px; border: 2px solid #e2e8f0; border-radius: 16px; background: #fff; color: #0c2548; font: inherit; font-weight: 700; text-align: center; cursor: pointer; }
+        .cm-case i { font-style: normal; font-size: 1.6rem; line-height: 1.3; }
+        .cm-case small { min-height: 1.5em; font-size: 1.05rem; color: #2563eb; }
+        .cm-case[aria-expanded="true"] { border-color: #0c2548; background: #0c2548; color: #fff; }
+        .cm-case[aria-expanded="true"] small { color: #f9c74f; }
+        .cm-page .cm-tag { display: inline-block; }
+        .cm-page .cm-statut { display: block; }
+        .cm-page :is(.cm-adresse, .cm-remarque, .cm-item h3) { text-align: right; }
+        .cm-panneau { scroll-margin-top: 12px; }
+        .cm-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .cm-fermer { flex: none; padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+        .cm-page details.cm-item { padding: 0; margin: 8px 0; }
+        .cm-page details.cm-item > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 11px 14px; cursor: pointer; list-style: none; }
+        .cm-page details.cm-item > summary::-webkit-details-marker { display: none; }
+        .cm-page details.cm-item > summary::after { content: "▾"; margin-inline-start: auto; color: #64748b; }
+        .cm-page details.cm-item[open] > summary::after { content: "▴"; }
+        .cm-corps { padding: 0 14px 14px; }
+        .cm-tag.voiture { background: #e0f2fe; color: #075985; }
+        .cm-boutons .voiture { border-color: #0369a1; background: #e0f2fe; color: #075985; font-weight: 700; }
+        .cm-boutons .fait { border-color: #166534; background: #166534; color: #fff; font-weight: 700; }
+        .cm-attente-ligne { display: flex; align-items: stretch; }
+        .cm-attente-ligne .cm-attente-nom { flex: 1; min-width: 0; padding: 10px 14px; overflow-wrap: anywhere; }
+        .cm-attente-ligne .cm-attente-nom b { display: inline; margin-inline-end: 6px; font-size: 1rem; }
+        .cm-attente-plus { flex: none; padding: 0 14px; border: 0; border-inline-start: 1px solid #e2e8f0; background: #f8fafc; color: #1e40af; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .cm-attente .cm-boutons { padding-top: 10px; }
+        .cm-proche { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #e2e8f0; }
+        .cm-proche > div { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: #475569; }
+        .cm-proche b { font-size: 1rem; color: #0c2548; }
+        .cm-proche .cm-boutons { margin: 0; }
+        .cm-proches { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+        .cm-proches > summary { padding: 13px 14px; background: #e0f2fe; color: #075985; font-weight: 700; cursor: pointer; }
+        @media (max-width: 700px) {
+            .cm-cases { grid-template-columns: 1fr 1fr; }
+            .cm-case:first-child { grid-column: 1 / -1; }
+        }
         .cm-actions summary { padding: 8px 0; font-weight: 700; color: #1e40af; cursor: pointer; }
     </style>
 </head>
@@ -152,97 +195,98 @@
 </header>
 <main>
 
-        <section class="student-dashboard-hero">
+        <section class="student-dashboard-hero cm-hero" lang="ar" dir="rtl">
 
             <div class="container">
 
-                <span class="section-label">
-                    ADMINISTRATION
-                </span>
-
-                <h1>
-                    Commandes de livres
-                </h1>
-
-                <p>
-                    Commandes envoyées depuis l'accueil (bouton « اطلب الكتاب ») pour « كتاب المهندس الصغير », 2ème trimestre, édition 2027.
-                </p>
+                <h1>📚 طلبات الكتب</h1>
 
             </div>
 
         </section>
 
 
-        <section class="student-dashboard">
+        <section class="student-dashboard cm-page" lang="ar" dir="rtl">
 
             <div class="container">
 
                 <section class="student-welcome-card is-stacked">
 
-                    <span class="student-label">RECHERCHE</span>
-                    <h2>Où en est la commande de… ?</h2>
-
-                    <input type="search" class="cm-recherche" id="cm-recherche" placeholder="🔍 Nom ou téléphone / الاسم" aria-label="Chercher une commande par nom ou téléphone" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" dir="auto">
+                    <input type="search" class="cm-recherche" id="cm-recherche" placeholder="🔍 ابحث بالاسم أو الهاتف / Nom" aria-label="ابحث عن طلب بالاسم أو الهاتف" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" dir="auto">
                     <div class="cm-trouve" id="cm-trouve" aria-live="polite"></div>
 
                 </section>
 
-                <section class="student-welcome-card is-stacked">
+                <!-- Une seule case ouverte à la fois ; tout est fermé à l'arrivée -->
+                <div class="cm-cases" id="cm-cases">
+                    <button type="button" class="cm-case" aria-expanded="false" aria-controls="case-commandes"><i aria-hidden="true">📚</i>الطلبات <small id="n-commandes"></small></button>
+                    <button type="button" class="cm-case" aria-expanded="false" aria-controls="case-voiture"><i aria-hidden="true">🚗</i>أوصلها بنفسي <small id="n-voiture"></small></button>
+                    <button type="button" class="cm-case" aria-expanded="false" aria-controls="case-attente"><i aria-hidden="true">📮</i>لم يتسلّموا الكتاب <small id="n-attente"></small></button>
+                    <button type="button" class="cm-case" aria-expanded="false" aria-controls="case-preparer"><i aria-hidden="true">📝</i>كتب للتحضير <small id="n-preparer"></small></button>
+                    <button type="button" class="cm-case" aria-expanded="false" aria-controls="case-argent"><i aria-hidden="true">💰</i>الفلوس والربح <small>عرض</small></button>
+                </div>
 
-                    <span class="student-label">PAS ENCORE RÉCUPÉRÉS</span>
-                    <h2>Livres envoyés que le client n'a pas encore pris : <span id="cm-attente-n">…</span></h2>
-                    <p class="cm-cout">Touchez un nom : le suivi de la Poste s'ouvre avec la situation du colis aujourd'hui. Revenez ensuite ici pour changer le statut si besoin.</p>
+                <section class="student-welcome-card is-stacked cm-panneau" id="case-commandes" hidden>
 
-                    <div id="cm-attente"><p>Chargement…</p></div>
+                    <div class="cm-tete"><h2>📚 الطلبات</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
+
+                    <button type="button" class="cm-ajouter" id="cm-ajouter">➕ طلب جديد بالهاتف</button>
+
+                    <div class="cm-filtres" id="cm-filtres">
+                        <button type="button" data-f="actives" class="on">للمعالجة <small></small></button>
+                        <button type="button" data-f="nouvelle">🆕 جديدة <small></small></button>
+                        <button type="button" data-f="etudiee">🔎 تمّت دراستها <small></small></button>
+                        <button type="button" data-f="injoignable">📵 لا يردّ <small></small></button>
+                        <button type="button" data-f="confirmee">📞 مؤكّدة <small></small></button>
+                        <button type="button" data-f="envoyee">📦 أُرسلت <small></small></button>
+                        <button type="button" data-f="arrivee">🏤 في مكتب البريد <small></small></button>
+                        <button type="button" data-f="livree">✅ تمّ التسليم <small></small></button>
+                        <button type="button" data-f="non_recue">📭 لم يتسلّمه <small></small></button>
+                        <button type="button" data-f="annulee">✖ ملغاة <small></small></button>
+                        <button type="button" data-f="supprimees">🗑️ محذوفة <small></small></button>
+                        <button type="button" data-f="toutes">الكل <small></small></button>
+                    </div>
+
+                    <div id="cm-liste"><p>جارٍ التحميل…</p></div>
 
                 </section>
 
-                <section class="student-welcome-card is-stacked">
+                <section class="student-welcome-card is-stacked cm-panneau" id="case-voiture" hidden>
 
-                    <span class="student-label">À PRÉPARER</span>
-                    <h2>Livres à envoyer (nouvelles, étudiées, pas de réponse, confirmées)</h2>
+                    <div class="cm-tete"><h2>🚗 أوصلها بنفسي</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
+
+                    <div id="cm-voiture"></div>
+
+                </section>
+
+                <section class="student-welcome-card is-stacked cm-panneau" id="case-attente" hidden>
+
+                    <div class="cm-tete"><h2>📮 كتب أُرسلت ولم يتسلّمها الحريف بعد</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
+                    <p class="cm-cout">اضغط على الاسم لترى أين وصل الطرد في موقع البريد، وعلى «الحالة» للاتصال أو لتغيير الحالة.</p>
+
+                    <div id="cm-attente"></div>
+
+                </section>
+
+                <section class="student-welcome-card is-stacked cm-panneau" id="case-preparer" hidden>
+
+                    <div class="cm-tete"><h2>📝 كتب يجب تحضيرها (بالبريد وبالسيارة)</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
 
                     <div class="cm-resume" id="cm-resume"></div>
 
                 </section>
 
-                <section class="student-welcome-card is-stacked">
+                <section class="student-welcome-card is-stacked cm-panneau" id="case-argent" hidden>
 
-                    <span class="student-label">ARGENT</span>
-                    <h2>Ventes et bénéfice</h2>
+                    <div class="cm-tete"><h2>💰 المبيعات والربح</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
 
                     <div class="cm-argent" id="cm-argent"></div>
 
-                    <p class="cm-cout">Le client paie 30 DT par livre + 3 DT de livraison par commande. Vos coûts (enregistrés dans la base, visibles seulement par votre compte) :</p>
+                    <p class="cm-cout">يدفع الحريف 30 د.ت للكتاب + 3 د.ت للتوصيل عن كل طلب. الطلبات التي توصلها بنفسك لا تُحسب فيها كلفة البريد. تكاليفك (لا يراها إلا حسابك):</p>
                     <div class="cm-couts">
-                        <label>Fabrication d'un livre <input type="number" id="cm-fab" min="0" step="0.5" inputmode="decimal"> DT</label>
-                        <label>Poste, par envoi <input type="number" id="cm-poste" min="0" step="0.5" inputmode="decimal"> DT</label>
+                        <label>صنع كتاب واحد <input type="number" id="cm-fab" min="0" step="0.5" inputmode="decimal"> د.ت</label>
+                        <label>البريد، لكل إرسال <input type="number" id="cm-poste" min="0" step="0.5" inputmode="decimal"> د.ت</label>
                     </div>
-
-                </section>
-
-                <section class="student-welcome-card is-stacked">
-
-                    <span class="student-label">COMMANDES</span>
-
-                    <button type="button" class="cm-ajouter" id="cm-ajouter">➕ Nouvelle commande par téléphone</button>
-
-                    <div class="cm-filtres" id="cm-filtres">
-                        <button type="button" data-f="actives" class="on">À traiter <small></small></button>
-                        <button type="button" data-f="nouvelle">🆕 Nouvelles <small></small></button>
-                        <button type="button" data-f="etudiee">🔎 Étudiées <small></small></button>
-                        <button type="button" data-f="injoignable">📵 Pas de réponse <small></small></button>
-                        <button type="button" data-f="confirmee">📞 Confirmées <small></small></button>
-                        <button type="button" data-f="envoyee">📦 Envoyées <small></small></button>
-                        <button type="button" data-f="arrivee">🏤 Arrivées au bureau <small></small></button>
-                        <button type="button" data-f="livree">✅ Livre récupéré <small></small></button>
-                        <button type="button" data-f="non_recue">📭 Livre non récupéré <small></small></button>
-                        <button type="button" data-f="annulee">✖ Annulées <small></small></button>
-                        <button type="button" data-f="supprimees">🗑️ Supprimées <small></small></button>
-                        <button type="button" data-f="toutes">Toutes <small></small></button>
-                    </div>
-
-                    <div id="cm-liste"><p>Chargement…</p></div>
 
                 </section>
 
@@ -393,10 +437,20 @@
     let supprimees = [];  // supprimee_le rempli : gardées dans « 🗑️ Supprimées »
     let filtre = "actives";
     const esc = echapperHtml;
-    const STATUTS = { nouvelle: "🆕 Nouvelle", etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", arrivee: "🏤 Arrivée au bureau", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annulée" };
-    const BOUTONS = { etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", arrivee: "🏤 Arrivée au bureau", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annuler" };
+    const STATUTS = { nouvelle: "🆕 جديدة", etudiee: "🔎 تمّت دراستها", injoignable: "📵 لا يردّ", confirmee: "📞 مؤكّدة", envoyee: "📦 أُرسلت", arrivee: "🏤 في مكتب البريد", livree: "✅ تمّ التسليم", non_recue: "📭 لم يتسلّمه", annulee: "✖ ملغاة" };
+    const BOUTONS = { ...STATUTS, annulee: "✖ إلغاء" };
+    delete BOUTONS.nouvelle;
+    // Le formulaire (ajout / modification) est resté en français
+    const STATUTS_FR = { nouvelle: "🆕 Nouvelle", etudiee: "🔎 Étudiée", injoignable: "📵 Pas de réponse", confirmee: "📞 Confirmée", envoyee: "📦 Envoyée", arrivee: "🏤 Arrivée au bureau", livree: "✅ Livre récupéré", non_recue: "📭 Livre non récupéré", annulee: "✖ Annulée" };
     const ACTIVES = ["nouvelle", "etudiee", "injoignable", "confirmee"];
     const active = c => ACTIVES.includes(c.statut);
+    // livraison_perso : Faycel livre lui-même en voiture. Tant qu'elle n'est pas livrée, la commande
+    // sort des filtres (confirmées…) et n'apparaît que dans la case « 🚗 » ; pas de frais de poste.
+    const enVoiture = c => active(c) && c.livraison_perso;
+    const dansFiltre = (c, f) => f === "toutes" || (!enVoiture(c) && (f === "actives" ? active(c) : c.statut === f));
+    // Grand Tunis : proposés dans la case « 🚗 », l'Ariana d'abord
+    const PROCHES = ["أريانة", "تونس", "منوبة", "بن عروس"];
+    const NIVEAUX_COURTS = { 7: "السابعة", 8: "الثامنة", 9: "التاسعة", 1: "الأولى ثانوي" };
     // Prix public : 30 DT par livre + 3 DT de livraison. Les coûts ne sont jamais écrits dans le code :
     // l'administrateur les saisit une fois, ils restent dans le localStorage de son appareil.
     const PRIX = 30, LIVRAISON = 3;
@@ -421,12 +475,14 @@
             const sb = await client();
             const { error } = await sb.from("commandes_parametres").upsert({ cle, valeur });
             if (error) { console.error(error); showToast(error.message, "error"); return; }
-            showToast("Coût enregistré ✅", "success");
+            showToast("تمّ حفظ الكلفة ✅", "success");
         });
     });
     const nombre = champ => parseFloat(String(champ.value).replace(",", "."));
     const nbLivres = c => (c.qte_7 || 0) + (c.qte_8 || 0) + (c.qte_9 || 0) + (c.qte_1 || 0);
     const dt = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR") + " DT";
+    const dtAr = x => `<bdi dir="ltr">${(Math.round(x * 100) / 100).toLocaleString("fr-FR")}</bdi> د.ت`;
+    const aPayer = c => nbLivres(c) * PRIX + LIVRAISON;
 
     function afficherArgent() {
         const FABRICATION = nombre(champFab), POSTE = nombre(champPoste);
@@ -435,29 +491,29 @@
             const cs = commandes.filter(c => statuts.includes(c.statut));
             const livres = cs.reduce((t, c) => t + nbLivres(c), 0);
             const recette = livres * PRIX + cs.length * LIVRAISON;
-            const cout = livres * FABRICATION + cs.length * POSTE;
+            const cout = livres * FABRICATION + cs.filter(c => !c.livraison_perso).length * POSTE;
             return { n: cs.length, livres, recette, cout, benef: recette - cout };
         };
         const recup = bilan(["livree"]);
         const route = bilan(["envoyee", "arrivee"]);
         const perdu = bilan(["non_recue"]);
         const attente = bilan(ACTIVES);
-        const perte = perdu.livres * FABRICATION + perdu.n * POSTE;
+        const perte = perdu.cout;
         if (!couts) {
             document.getElementById("cm-argent").innerHTML =
-                `<div class="vert"><b>${dt(recup.recette)}</b>Encaissé : ${recup.livres} livre(s) récupéré(s), ${recup.n} commande(s)</div>` +
-                `<div><b>${dt(route.recette)}</b>En route : ${route.livres} livre(s) envoyé(s)</div>` +
-                `<div><b>${dt(attente.recette)}</b>À envoyer : ${attente.livres} livre(s)</div>` +
-                `<div><b>—</b>Bénéfice : indiquez vos coûts ci-dessous</div>`;
+                `<div class="vert"><b>${dtAr(recup.recette)}</b>المداخيل: ${recup.livres} كتاب تمّ تسليمه، ${recup.n} طلب</div>` +
+                `<div><b>${dtAr(route.recette)}</b>في الطريق: ${route.livres} كتاب</div>` +
+                `<div><b>${dtAr(attente.recette)}</b>للإرسال أو التوصيل: ${attente.livres} كتاب</div>` +
+                `<div><b>—</b>الربح: اكتب تكاليفك في الأسفل</div>`;
             return;
         }
         document.getElementById("cm-argent").innerHTML =
-            `<div class="vert"><b>${dt(recup.recette)}</b>Encaissé : ${recup.livres} livre(s) récupéré(s), ${recup.n} commande(s)</div>` +
-            `<div class="vert"><b>${dt(recup.benef)}</b>Bénéfice (encaissé − ${dt(recup.cout)} de coûts)</div>` +
-            `<div><b>${dt(route.recette)}</b>En route : ${route.livres} livre(s) envoyé(s), bénéfice prévu ${dt(route.benef)}</div>` +
-            `<div><b>${dt(attente.recette)}</b>À envoyer : ${attente.livres} livre(s), bénéfice prévu ${dt(attente.benef)}</div>` +
-            `<div class="orange"><b>− ${dt(perte)}</b>Non récupérés : ${perdu.livres} livre(s) (fabrication + poste perdues si le livre ne revient pas)</div>` +
-            `<div class="vert"><b>${dt(recup.benef - perte)}</b>Bénéfice net aujourd'hui (récupérés − non récupérés)</div>`;
+            `<div class="vert"><b>${dtAr(recup.recette)}</b>المداخيل: ${recup.livres} كتاب تمّ تسليمه، ${recup.n} طلب</div>` +
+            `<div class="vert"><b>${dtAr(recup.benef)}</b>الربح (المداخيل ناقص ${dtAr(recup.cout)} تكاليف)</div>` +
+            `<div><b>${dtAr(route.recette)}</b>في الطريق: ${route.livres} كتاب، الربح المتوقّع ${dtAr(route.benef)}</div>` +
+            `<div><b>${dtAr(attente.recette)}</b>للإرسال أو التوصيل: ${attente.livres} كتاب، الربح المتوقّع ${dtAr(attente.benef)}</div>` +
+            `<div class="orange"><b>${dtAr(-perte)}</b>لم يتسلّموها: ${perdu.livres} كتاب (خسارة الصنع والبريد إذا لم يرجع الكتاب)</div>` +
+            `<div class="vert"><b>${dtAr(recup.benef - perte)}</b>الربح الصافي اليوم (بعد طرح الخسارة)</div>`;
     }
 
     async function client() {
@@ -468,7 +524,7 @@
     async function charger() {
         const sb = await client();
         const { data, error } = await sb.from("commandes_livres").select("*").order("created_at", { ascending: false });
-        if (error) { console.error(error); liste.innerHTML = "<p>Erreur de chargement : " + esc(error.message) + "</p>"; return; }
+        if (error) { console.error(error); liste.innerHTML = "<p>خطأ في التحميل: " + esc(error.message) + "</p>"; return; }
         commandes = (data || []).filter(c => !c.supprimee_le);
         supprimees = (data || []).filter(c => c.supprimee_le).sort((a, b) => b.supprimee_le.localeCompare(a.supprimee_le));
         afficher();
@@ -517,23 +573,90 @@
     function afficher() {
         const actives = commandes.filter(active);
         const somme = n => actives.reduce((s, c) => s + (c["qte_" + n] || 0), 0);
-        resume.innerHTML =
-            `<div><b>${actives.length}</b>commande(s)</div>` +
-            `<div><b>${somme(7)}</b>livre(s) 7ème</div>` +
-            `<div><b>${somme(8)}</b>livre(s) 8ème</div>` +
-            `<div><b>${somme(9)}</b>livre(s) 9ème</div>` +
-            `<div><b>${somme(1)}</b>livre(s) 1ère sec.</div>`;
+        resume.innerHTML = `<div><b>${actives.length}</b>طلب</div>` +
+            [7, 8, 9, 1].map(n => `<div><b>${somme(n)}</b>كتاب ${NIVEAUX_COURTS[n]}</div>`).join("");
 
-        const compte = f => f === "supprimees" ? supprimees.length : commandes.filter(c => f === "toutes" ? true : f === "actives" ? active(c) : c.statut === f).length;
+        const compte = f => f === "supprimees" ? supprimees.length : commandes.filter(c => dansFiltre(c, f)).length;
         document.querySelectorAll("#cm-filtres button[data-f]").forEach(b => { b.querySelector("small").textContent = compte(b.dataset.f); });
+        document.getElementById("n-commandes").textContent = compte("actives");
+        document.getElementById("n-voiture").textContent = commandes.filter(enVoiture).length;
+        document.getElementById("n-preparer").textContent = [7, 8, 9, 1].reduce((t, n) => t + somme(n), 0);
         afficherArgent();
         afficherRecherche();
         afficherAttente();
+        afficherVoiture();
 
-        const vues = filtre === "supprimees" ? supprimees : commandes.filter(c => filtre === "toutes" ? true : filtre === "actives" ? active(c) : c.statut === filtre);
-        if (!vues.length) { liste.innerHTML = "<p>Aucune commande ici.</p>"; return; }
+        const vues = filtre === "supprimees" ? supprimees : commandes.filter(c => dansFiltre(c, filtre));
+        liste.innerHTML = vues.map(c => carte(c)).join("") || "<p>لا توجد طلبات هنا.</p>";
+    }
 
-        liste.innerHTML = vues.map(c => carte(c)).join("");
+    // ---------- Cases : une seule ouverte à la fois ----------
+    const cases = [...document.querySelectorAll(".cm-case")];
+    function ouvrirCase(id) {
+        cases.forEach(b => {
+            const ouverte = b.getAttribute("aria-controls") === id;
+            b.setAttribute("aria-expanded", ouverte);
+            document.getElementById(b.getAttribute("aria-controls")).hidden = !ouverte;
+        });
+        const p = id && document.getElementById(id);
+        // Petit écran : le contenu monte en haut, sans avoir à descendre
+        if (p && p.getBoundingClientRect().top > innerHeight * 0.45) p.scrollIntoView({ block: "start" });
+    }
+    cases.forEach(b => b.addEventListener("click", () => ouvrirCase(b.getAttribute("aria-expanded") === "true" ? null : b.getAttribute("aria-controls"))));
+    document.querySelectorAll(".cm-fermer").forEach(b => b.addEventListener("click", () => {
+        ouvrirCase(null);
+        document.getElementById("cm-cases").scrollIntoView({ block: "center" });
+    }));
+
+    // Lignes dépliées, gardées ouvertes quand la liste se redessine
+    const depliees = new Set();
+    const estOuverte = cle => depliees.has(cle) ? "open" : "";
+    document.querySelector(".cm-page").addEventListener("toggle", e => {
+        const cle = e.target.dataset && e.target.dataset.ligne;
+        if (cle) depliees[e.target.open ? "add" : "delete"](cle);
+    }, true);
+
+    // ---------- 🚗 Livraisons en voiture ----------
+    const voiture = document.getElementById("cm-voiture");
+    const etiquettesLivres = c => [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
+        .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${NIVEAUX_COURTS[n]}</span>`).join("");
+
+    function afficherVoiture() {
+        const rang = c => { const i = PROCHES.indexOf(c.gouvernorat); return i < 0 ? 99 : i; };
+        const tri = (a, b) => rang(a) - rang(b) || a.ville.localeCompare(b.ville);
+        const cs = commandes.filter(enVoiture).sort(tri);
+        const proches = commandes.filter(c => active(c) && !c.livraison_perso && rang(c) < 99)
+            .sort((a, b) => rang(a) - rang(b) || (b.statut === "confirmee") - (a.statut === "confirmee") || tri(a, b));
+        const total = cs.reduce((t, c) => t + aPayer(c), 0);
+        const ancien = voiture.querySelector(".cm-proches");
+        const ouvert = ancien ? ancien.open : !cs.length;
+        voiture.innerHTML = (cs.length
+            ? `<p class="cm-trouve-info">${cs.length} طلب، ${cs.reduce((t, c) => t + nbLivres(c), 0)} كتاب، ستقبض ${dtAr(total)}</p>` + cs.map(c => `
+                <details class="cm-item" data-ligne="v${c.id}" ${estOuverte("v" + c.id)}>
+                    <summary><b dir="auto">${esc(c.prenom)} ${esc(c.nom)}</b> <span dir="auto">${esc(c.ville)}، ${esc(c.gouvernorat)}</span> <span class="cm-tag voiture">${dtAr(aPayer(c))}</span>
+                        ${c.statut !== "confirmee" ? `<span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut]}</span>` : ""}</summary>
+                    <div class="cm-corps">
+                        <div class="cm-livres">${etiquettesLivres(c)}</div>
+                        <div>📞 <bdi dir="ltr">${esc(c.telephone)}</bdi></div>
+                        <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)}</div>
+                        ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
+                        <div class="cm-boutons">
+                            <button type="button" class="fait" data-statut="livree" data-id="${c.id}">✅ سلّمته الكتاب</button>
+                            <a href="tel:${esc(c.telephone)}">📞 اتصال</a>
+                            ${c.statut !== "confirmee" ? `<button type="button" data-statut="confirmee" data-id="${c.id}">${BOUTONS.confirmee}</button>` : ""}
+                            <button type="button" data-modifier="${c.id}">✏️ تعديل</button>
+                            <button type="button" data-perso="non" data-id="${c.id}">↩️ إرجاعه إلى البريد</button>
+                        </div>
+                    </div>
+                </details>`).join("")
+            : `<p>لا يوجد أحد في هذه القائمة بعد. اختر من القائمة التي تحت.</p>`) + `
+            <details class="cm-proches" ${ouvert ? "open" : ""}>
+                <summary>➕ أضف من القريبين: ${PROCHES.join("، ")} (${proches.length})</summary>
+                ${proches.map(c => `<div class="cm-proche">
+                    <div><b dir="auto">${esc(c.prenom)} ${esc(c.nom)}</b><br><span dir="auto">${esc(c.ville)}، ${esc(c.gouvernorat)}</span> <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut]}</span></div>
+                    <div class="cm-boutons" style="flex:none"><button type="button" class="voiture" data-perso="oui" data-id="${c.id}">🚗 أوصله</button></div>
+                </div>`).join("") || `<div class="cm-proche">لا يوجد غيرهم الآن.</div>`}
+            </details>`;
     }
 
     // Suivi public de la Poste. En http et sans www : le certificat https de ce serveur est incomplet.
@@ -545,26 +668,29 @@
     const ATTENTE = ["arrivee", "envoyee", "non_recue"];
     function afficherAttente() {
         const cs = commandes.filter(c => ATTENTE.includes(c.statut)).sort((a, b) => ATTENTE.indexOf(a.statut) - ATTENTE.indexOf(b.statut));
-        document.getElementById("cm-attente-n").textContent = cs.length;
+        document.getElementById("n-attente").textContent = cs.length;
         attente.innerHTML = cs.map(c => {
-            const infos = `<b dir="auto">${esc(c.prenom)} ${esc(c.nom)}</b>
-                <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut]}</span> <span dir="auto">${esc(c.ville)}</span>`;
+            const cle = "a" + c.id, ouverte = depliees.has(cle);
+            const infos = `<b dir="auto">${esc(c.prenom)} ${esc(c.nom)}</b> <span dir="auto">${esc(c.ville)}</span>
+                <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut]}</span>`;
             return `<div class="cm-attente">
-                ${c.code_poste
-                    ? `<a class="cm-attente-nom" href="${esc(lienPoste(c.code_poste))}" target="_blank" rel="noopener noreferrer">${infos}<span class="cm-attente-lien">📮 Voir le colis à la Poste (<bdi dir="ltr">${esc(c.code_poste)}</bdi>)</span></a>`
-                    : `<button type="button" class="cm-attente-nom" data-modifier="${c.id}">${infos}<span class="cm-attente-lien">✏️ Pas de code du colis : touchez pour l'ajouter</span></button>`}
-                <div class="cm-boutons">
-                    <a href="tel:${esc(c.telephone)}">📞 Appeler</a>
+                <div class="cm-attente-ligne">
+                    ${c.code_poste
+                        ? `<a class="cm-attente-nom" href="${esc(lienPoste(c.code_poste))}" target="_blank" rel="noopener noreferrer">📮 ${infos}</a>`
+                        : `<button type="button" class="cm-attente-nom" data-modifier="${c.id}">${infos}<span class="cm-attente-lien">✏️ بلا رمز طرد: اضغط لإضافته</span></button>`}
+                    <button type="button" class="cm-attente-plus" data-plus="${cle}" aria-expanded="${ouverte}">الحالة ▾</button>
+                </div>
+                <div class="cm-boutons" ${ouverte ? "" : "hidden"}>
+                    <a href="tel:${esc(c.telephone)}">📞 اتصال</a>
                     ${["arrivee", "livree", "non_recue"].filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
                 </div>
             </div>`;
-        }).join("") || "<p>Tous les livres envoyés ont été récupérés ✅</p>";
+        }).join("") || "<p>كل الكتب المرسلة تمّ تسلّمها ✅</p>";
     }
 
     // Une commande. « trouvee » : résultat de recherche, statut en grand et boutons repliés
     function carte(c, trouvee) {
-        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0)
-            .map(n => `<span class="cm-tag livre">${c["qte_" + n]} × ${n === 1 ? "1ère sec." : n + "ème"}</span>`).join("");
+        const livres = etiquettesLivres(c);
         const tel = String(c.telephone || "");
         const numero = numeroComplet(tel);
         const wa = numero + "?text=" + encodeURIComponent(messageConfirmation(c));
@@ -572,39 +698,43 @@
         const sms = "+" + numero + "?&body=" + encodeURIComponent(messageSuivi(c));
         const smsConfirmation = "+" + numero + "?&body=" + encodeURIComponent(messageConfirmationSms(c));
         const boutons = c.supprimee_le ? `
-                <a href="tel:${esc(tel)}">📞 Appeler</a>
-                <button type="button" class="modifier" data-restaurer="${c.id}">↩️ Restaurer</button>
-                <button type="button" class="danger" data-suppr="${c.id}">🗑️ Supprimer définitivement</button>` : `
-                <button type="button" class="modifier" data-modifier="${c.id}">✏️ Modifier</button>
-                <a href="tel:${esc(tel)}">📞 Appeler</a>
-                <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>
-                <a href="sms:${esc(smsConfirmation)}">✉️ Confirmation par SMS</a>
-                <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 Code par WhatsApp</a>
-                <a href="sms:${esc(sms)}">✉️ Code par SMS</a>
-                ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS : livre arrivé</button>` : ""}
-                <button type="button" data-copier="${c.id}">📋 Copier l'adresse</button>
+                <a href="tel:${esc(tel)}">📞 اتصال</a>
+                <button type="button" class="modifier" data-restaurer="${c.id}">↩️ استرجاع</button>
+                <button type="button" class="danger" data-suppr="${c.id}">🗑️ حذف نهائي</button>` : `
+                <button type="button" class="modifier" data-modifier="${c.id}">✏️ تعديل</button>
+                ${active(c) ? `<button type="button" class="voiture" data-perso="${c.livraison_perso ? "non" : "oui"}" data-id="${c.id}">${c.livraison_perso ? "↩️ إرجاعه إلى البريد" : "🚗 أوصله بنفسي"}</button>` : ""}
+                <a href="tel:${esc(tel)}">📞 اتصال</a>
+                <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 واتساب</a>
+                <a href="sms:${esc(smsConfirmation)}">✉️ تأكيد بـ SMS</a>
+                <a href="https://wa.me/${esc(waCode)}" target="_blank" rel="noopener">🔑 الرمز بواتساب</a>
+                <a href="sms:${esc(sms)}">✉️ الرمز بـ SMS</a>
+                ${["envoyee", "arrivee"].includes(c.statut) ? `<button type="button" data-sms="${c.id}">📩 SMS: وصل الكتاب</button>` : ""}
+                <button type="button" data-copier="${c.id}">📋 نسخ العنوان</button>
                 ${Object.keys(BOUTONS).filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
-                ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ Nouvelle</button>` : ""}
-                <button type="button" class="danger" data-corbeille="${c.id}">🗑️ Supprimer</button>`;
-        return `<div class="cm-item ${esc(c.statut)}">
-            <h3 dir="auto">${esc(c.prenom)} ${esc(c.nom)}</h3>
-            ${trouvee ? `<strong class="cm-tag cm-statut ${c.supprimee_le ? "supprimee" : esc(c.statut)}">${c.supprimee_le ? "🗑️ Supprimée, était : " : ""}${STATUTS[c.statut] || esc(c.statut)}</strong>` : ""}
-            <div class="cm-livres">${livres}
-                ${trouvee ? "" : `<span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>`}
+                ${c.statut !== "nouvelle" ? `<button type="button" data-statut="nouvelle" data-id="${c.id}">↩️ جديدة</button>` : ""}
+                <button type="button" class="danger" data-corbeille="${c.id}">🗑️ حذف</button>`;
+        const nom = `${esc(c.prenom)} ${esc(c.nom)}`;
+        const statut = `<span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut] || esc(c.statut)}</span>`;
+        const auto = c.livraison_perso ? `<span class="cm-tag voiture">🚗 بالسيارة</span>` : "";
+        return (trouvee
+            ? `<div class="cm-item"><h3 dir="auto">${nom}</h3>
+                <strong class="cm-tag cm-statut ${c.supprimee_le ? "supprimee" : esc(c.statut)}">${c.supprimee_le ? "🗑️ محذوفة، كانت: " : ""}${STATUTS[c.statut] || esc(c.statut)}</strong>`
+            : `<details class="cm-item ${esc(c.statut)}" data-ligne="c${c.id}" ${estOuverte("c" + c.id)}>
+                <summary><b dir="auto">${nom}</b> <span dir="auto">${esc(c.ville)}</span> ${statut}</summary><div class="cm-corps">`) + `
+            <div class="cm-livres">${livres}${auto}
                 ${c.supprimee_le ? `<span class="cm-tag supprimee">🗑️ ${new Date(c.supprimee_le).toLocaleDateString("fr-FR")}</span>` : ""}
-                <span class="cm-tag code" title="Code de suivi">🔑 ${esc(c.code_suivi || "")}</span>
-                ${c.code_poste ? `<a class="cm-tag poste" title="Suivre le colis à la Poste" href="${esc(lienPoste(c.code_poste))}" target="_blank" rel="noopener noreferrer">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></a>` : ""}
-                <span class="cm-tag">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+                <span class="cm-tag code" title="رمز التتبّع">🔑 ${esc(c.code_suivi || "")}</span>
+                ${c.code_poste ? `<a class="cm-tag poste" title="متابعة الطرد في موقع البريد" href="${esc(lienPoste(c.code_poste))}" target="_blank" rel="noopener noreferrer">📮 <bdi dir="ltr">${esc(c.code_poste)}</bdi></a>` : ""}
+                <span class="cm-tag"><bdi dir="ltr">${new Date(c.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</bdi></span>
             </div>
             <div>📞 <bdi dir="ltr">${esc(tel)}</bdi></div>
             <div class="cm-adresse" dir="auto">📍 ${esc(c.adresse)}، ${esc(c.ville)}، ${esc(c.gouvernorat)} — <bdi>${esc(c.code_postal)}</bdi></div>
             ${c.remarque ? `<div class="cm-remarque" dir="auto">💬 ${esc(c.remarque)}</div>` : ""}
-            ${trouvee ? "<details class=\"cm-actions\"><summary>Actions</summary>" : ""}
+            ${trouvee ? "<details class=\"cm-actions\"><summary>الأزرار</summary>" : ""}
             <div class="cm-boutons">
                 ${boutons}
             </div>
-            ${trouvee ? "</details>" : ""}
-        </div>`;
+            ${trouvee ? "</details></div>" : "</div></details>"}`;
     }
 
     // ---------- Recherche par nom (arabe ou latin, orthographe approchée), téléphone ou code de suivi ----------
@@ -658,8 +788,8 @@
         const r = chercher(recherche.value);
         if (!r) { trouve.innerHTML = ""; return; }
         const bloc = (titre, cs) => cs.length ? `<p class="cm-trouve-info">${titre}</p>` + cs.map(c => carte(c, true)).join("") : "";
-        trouve.innerHTML = bloc(`${r.exacts.length} commande(s) trouvée(s)`, r.exacts) + bloc(`Noms qui se ressemblent : ${r.proches.length}`, r.proches)
-            || `<p class="cm-trouve-info">Aucune commande trouvée. Essayez le nom seul, ou le numéro de téléphone.</p>`;
+        trouve.innerHTML = bloc(`${r.exacts.length} طلب`, r.exacts) + bloc(`أسماء متشابهة: ${r.proches.length}`, r.proches)
+            || `<p class="cm-trouve-info">لا يوجد طلب. جرّب الاسم وحده أو رقم الهاتف.</p>`;
     }
 
     recherche.addEventListener("input", afficherRecherche);
@@ -727,7 +857,7 @@
         const fin = finTel(champ("telephone").value);
         const autres = fin.length === 8 ? commandes.filter(c => c !== modifiee && finTel(c.telephone) === fin) : [];
         doublon.hidden = !autres.length;
-        doublon.textContent = autres.length ? "⚠️ Ce numéro a déjà : " + autres.map(c => `${c.prenom} ${c.nom} (${STATUTS[c.statut] || c.statut})`).join(", ") : "";
+        doublon.textContent = autres.length ? "⚠️ Ce numéro a déjà : " + autres.map(c => `${c.prenom} ${c.nom} (${STATUTS_FR[c.statut] || c.statut})`).join(", ") : "";
     }
 
     function ouvrirForm(c) {
@@ -841,13 +971,20 @@
         }
     });
 
-    [liste, trouve, attente].forEach(zone => zone.addEventListener("click", async function (e) {
+    [liste, trouve, attente, voiture].forEach(zone => zone.addEventListener("click", async function (e) {
         const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.plus) {
+            const boutons = b.closest(".cm-attente").querySelector(".cm-boutons");
+            boutons.hidden = !boutons.hidden;
+            b.setAttribute("aria-expanded", !boutons.hidden);
+            depliees[boutons.hidden ? "delete" : "add"](b.dataset.plus);
+            return;
+        }
         if (b.dataset.copier) {
             const c = commandes.find(x => String(x.id) === b.dataset.copier); if (!c) return;
             const texte = `${c.prenom} ${c.nom}\n${c.adresse}\n${c.code_postal} ${c.ville}، ${c.gouvernorat}\n${c.telephone}`;
-            try { await navigator.clipboard.writeText(texte); showToast("Adresse copiée ✅", "success"); }
-            catch (err) { prompt("Adresse :", texte); }
+            try { await navigator.clipboard.writeText(texte); showToast("تمّ نسخ العنوان ✅", "success"); }
+            catch (err) { prompt("العنوان:", texte); }
             return;
         }
         if (b.dataset.sms) {
@@ -862,19 +999,32 @@
         }
         const sb = await client();
         let req;
-        if (b.dataset.statut) req = sb.from("commandes_livres").update({ statut: b.dataset.statut }).eq("id", b.dataset.id);
+        let fait = "";
+        if (b.dataset.statut) {
+            const change = { statut: b.dataset.statut };
+            // Finalement partie par la poste : les frais de poste comptent de nouveau
+            if (["envoyee", "arrivee"].includes(change.statut)) change.livraison_perso = false;
+            req = sb.from("commandes_livres").update(change).eq("id", b.dataset.id);
+            fait = STATUTS[change.statut];
+        }
+        if (b.dataset.perso) {
+            req = sb.from("commandes_livres").update({ livraison_perso: b.dataset.perso === "oui" }).eq("id", b.dataset.id);
+            fait = b.dataset.perso === "oui" ? "🚗 أُضيف إلى قائمة السيارة" : "↩️ رجع إلى قائمة البريد";
+        }
         if (b.dataset.corbeille) {
-            if (!confirm("Supprimer cette commande ? Elle restera dans « 🗑️ Supprimées ».")) return;
+            if (!confirm("حذف هذا الطلب؟ سيبقى في «🗑️ محذوفة».")) return;
             req = sb.from("commandes_livres").update({ supprimee_le: new Date().toISOString() }).eq("id", b.dataset.corbeille);
         }
         if (b.dataset.restaurer) req = sb.from("commandes_livres").update({ supprimee_le: null }).eq("id", b.dataset.restaurer);
         if (b.dataset.suppr) {
-            if (!confirm("Supprimer définitivement cette commande ? Impossible de la retrouver ensuite.")) return;
+            if (!confirm("حذف هذا الطلب نهائيا؟ لا يمكن استرجاعه بعد ذلك.")) return;
             req = sb.from("commandes_livres").delete().eq("id", b.dataset.suppr);
         }
         if (!req) return;
+        b.disabled = true;
         const { error } = await req;
-        if (error) { console.error(error); showToast(error.message, "error"); return; }
+        if (error) { console.error(error); showToast(error.message, "error"); b.disabled = false; return; }
+        if (fait) showToast(fait, "success");
         charger();
     }));
 
