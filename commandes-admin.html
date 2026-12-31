@@ -123,6 +123,14 @@
         .cm-attente-ligne .cm-attente-nom b { display: inline; margin-inline-end: 6px; font-size: 1rem; }
         .cm-attente-plus { flex: none; padding: 0 14px; border: 0; border-inline-start: 1px solid #e2e8f0; background: #f8fafc; color: #1e40af; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
         .cm-attente .cm-boutons { padding-top: 10px; }
+        .cm-lot { margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 14px; }
+        .cm-lot > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 14px; color: #0c2548; font-size: 1.1rem; font-weight: 700; cursor: pointer; list-style: none; }
+        .cm-lot > summary::-webkit-details-marker { display: none; }
+        .cm-lot > summary::after { content: "▾"; margin-inline-start: auto; color: #64748b; }
+        .cm-lot[open] > summary { border-bottom: 1px solid #cbd5e1; }
+        .cm-lot[open] > summary::after { content: "▴"; }
+        .cm-lot > summary small { font-size: 14px; font-weight: 400; color: #475569; }
+        .cm-lot > .cm-attente { margin: 8px; }
         .cm-proche { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #e2e8f0; }
         .cm-proche > div { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: #475569; }
         .cm-proche b { font-size: 1rem; color: #0c2548; }
@@ -261,7 +269,7 @@
 
                 <section class="student-welcome-card is-stacked cm-panneau" id="case-attente" hidden>
 
-                    <div class="cm-tete"><h2>📮 كتب أُرسلت ولم يتسلّمها الحريف بعد</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
+                    <div class="cm-tete"><h2>📮 كتب لم يتسلّمها الحريف بعد، حسب الدفعة</h2><button type="button" class="cm-fermer">✖ إغلاق</button></div>
                     <p class="cm-cout">اضغط على الاسم لترى أين وصل الطرد في موقع البريد، وعلى «الحالة» للاتصال أو لتغيير الحالة.</p>
 
                     <div id="cm-attente"></div>
@@ -350,6 +358,7 @@
         <a class="cm-form-cp" id="cm-form-cp" href="https://www.google.com/search?q=code+postal+Tunisie" target="_blank" rel="noopener">🔍 Chercher le code postal de cette ville</a>
         <label>Remarque (facultatif) <textarea name="remarque" maxlength="500" rows="2" dir="auto"></textarea></label>
         <label id="cm-form-poste">Code du colis, Poste (facultatif) <input name="code_poste" maxlength="20" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="UP123456789TN"></label>
+        <label id="cm-form-lot">Lot d'envoi / الدفعة (1, 2, 3…) <input name="lot" type="number" min="1" max="999" step="1" inputmode="numeric"></label>
         <label id="cm-form-statut">Statut
             <select name="statut">
                 <option value="confirmee">📞 Confirmée (le client est au téléphone)</option>
@@ -663,13 +672,28 @@
     // Le serveur ne répond que depuis la Tunisie : on ouvre la page, le site ne peut pas la lire lui-même.
     const lienPoste = code => "http://rapidposte.poste.tn/fr/Item_Events.asp?ItemId=" + encodeURIComponent(code);
 
-    // Colis envoyés mais pas encore pris : ceux qui attendent au bureau d'abord
+    // Colis envoyés mais pas encore pris : par lot d'envoi (« lot », numéroté par la base :
+    // un nouveau lot chaque jour d'envoi), du plus ancien au plus récent ; dans un lot, par date de commande
     const attente = document.getElementById("cm-attente");
     const ATTENTE = ["arrivee", "envoyee", "non_recue"];
+    const RANGS = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
     function afficherAttente() {
-        const cs = commandes.filter(c => ATTENTE.includes(c.statut)).sort((a, b) => ATTENTE.indexOf(a.statut) - ATTENTE.indexOf(b.statut));
+        const cs = commandes.filter(c => ATTENTE.includes(c.statut)).sort((a, b) => a.created_at.localeCompare(b.created_at));
         document.getElementById("n-attente").textContent = cs.length;
-        attente.innerHTML = cs.map(c => {
+        const lots = [...new Set(cs.map(c => c.lot || 0))].sort((a, b) => (a || 1000) - (b || 1000));
+        attente.innerHTML = lots.map(n => {
+            const reste = cs.filter(c => (c.lot || 0) === n);
+            const total = commandes.filter(c => c.lot === n);
+            const jour = total.map(c => c.envoyee_le).filter(Boolean).sort()[0];
+            return `<details class="cm-lot" data-ligne="l${n}" ${estOuverte("l" + n)}>
+                <summary>📦 ${n ? "الدفعة " + (RANGS[n] || n) : "بلا دفعة"} <span class="cm-tag arrivee">${reste.length} لم يتسلّموا</span>
+                    <small>${n ? `من ${total.length} طلب` : ""}${jour ? ` · أُرسلت <bdi dir="ltr">${new Date(jour).toLocaleDateString("fr-FR")}</bdi>` : ""}</small></summary>
+                ${reste.map(ligneAttente).join("")}
+            </details>`;
+        }).join("") || "<p>كل الكتب المرسلة تمّ تسلّمها ✅</p>";
+    }
+
+    function ligneAttente(c) {
             const cle = "a" + c.id, ouverte = depliees.has(cle);
             const infos = `<b dir="auto">${esc(c.prenom)} ${esc(c.nom)}</b> <span dir="auto">${esc(c.ville)}</span>
                 <span class="cm-tag ${esc(c.statut)}">${STATUTS[c.statut]}</span>`;
@@ -683,9 +707,9 @@
                 <div class="cm-boutons" ${ouverte ? "" : "hidden"}>
                     <a href="tel:${esc(c.telephone)}">📞 اتصال</a>
                     ${["arrivee", "livree", "non_recue"].filter(s => s !== c.statut).map(s => `<button type="button" data-statut="${s}" data-id="${c.id}">${BOUTONS[s]}</button>`).join("")}
+                    <button type="button" data-modifier="${c.id}">✏️ تعديل / الدفعة</button>
                 </div>
             </div>`;
-        }).join("") || "<p>كل الكتب المرسلة تمّ تسلّمها ✅</p>";
     }
 
     // Une commande. « trouvee » : résultat de recherche, statut en grand et boutons repliés
@@ -867,6 +891,7 @@
         zoneErreur.hidden = true;
         document.getElementById("cm-form-titre").textContent = c ? "✏️ Modifier la commande" : "➕ Nouvelle commande par téléphone";
         document.getElementById("cm-form-poste").hidden = !c;
+        document.getElementById("cm-form-lot").hidden = !(c && c.lot);
         document.getElementById("cm-form-statut").hidden = !!c;
         const gouvernorat = champ("gouvernorat");
         gouvernorat.querySelectorAll("[data-ancien]").forEach(o => o.remove());
@@ -878,6 +903,7 @@
             }
             TEXTES.forEach(n => { champ(n).value = c[n] || ""; });
             QTES.forEach(q => { champ(q).value = c[q] || ""; });
+            champ("lot").value = c.lot || "";
         }
         actualiserForm();
         depart = contenu();
@@ -919,6 +945,10 @@
         if (v.adresse.length < 4) return erreurForm("adresse", "Écrivez l'adresse complète.");
         if (!/^[0-9]{4}$/.test(v.code_postal)) return erreurForm("code_postal", "Code postal invalide (4 chiffres).");
         if (v.code_poste && !/^[A-Z]{2}[0-9]{9}[A-Z]{2}$/.test(v.code_poste)) return erreurForm("code_poste", "Code du colis invalide (exemple : UP123456789TN).");
+        if (modifiee && modifiee.lot) {
+            v.lot = Number(champ("lot").value);
+            if (!Number.isInteger(v.lot) || v.lot < 1 || v.lot > 999) return erreurForm("lot", "Numéro du lot : 1, 2, 3…");
+        }
         return v;
     }
 
@@ -941,6 +971,7 @@
                 // Seuls les champs changés sont envoyés ; statut et code de suivi restent les mêmes
                 const change = {};
                 [...TEXTES, ...QTES].forEach(n => { if (v[n] !== (modifiee[n] ?? null)) change[n] = v[n]; });
+                if (v.lot && v.lot !== modifiee.lot) change.lot = v.lot;
                 if (Object.keys(change).length) {
                     const { data, error } = await sb.from("commandes_livres").update(change).eq("id", modifiee.id).select("id");
                     if (error) throw error;
