@@ -2153,3 +2153,40 @@ alter table public.commandes_livres add column if not exists supprimee_le timest
 -- true = pas d'envoi par la poste (case « 🚗 » de commandes-admin.html), reste true une fois la commande livrée.
 -- =====================================================
 alter table public.commandes_livres add column if not exists livraison_perso boolean not null default false;
+
+-- =====================================================
+-- 26. COMMANDES : lots d'envoi (31/12/2026) — déjà appliqué
+-- lot : 1, 2, 3… posé automatiquement au passage en envoyee / arrivee (même jour = même lot, sinon lot suivant),
+-- effacé si la commande revient avant l'envoi, modifiable à la main. envoyee_le : vide pour les lots 1 et 2 (date inconnue).
+-- =====================================================
+alter table public.commandes_livres
+    add column if not exists lot smallint constraint commandes_livres_lot_check check (lot between 1 and 999),
+    add column if not exists envoyee_le timestamptz;
+
+create or replace function prive.numeroter_lot()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+    if new.statut is not distinct from old.statut then return new; end if;
+    if new.statut in ('envoyee', 'arrivee') and new.lot is null then
+        new.envoyee_le := now();
+        select c.lot into new.lot from public.commandes_livres c
+         where c.lot is not null
+           and (c.envoyee_le at time zone 'Africa/Tunis')::date = (now() at time zone 'Africa/Tunis')::date
+         order by c.lot desc limit 1;
+        if new.lot is null then
+            select coalesce(max(c.lot), 0) + 1 into new.lot from public.commandes_livres c;
+        end if;
+    elsif new.statut in ('nouvelle', 'etudiee', 'injoignable', 'confirmee') then
+        new.lot := null;
+        new.envoyee_le := null;
+    end if;
+    return new;
+end;
+$$;
+revoke all on function prive.numeroter_lot() from public, anon, authenticated;
+drop trigger if exists commandes_lot on public.commandes_livres;
+create trigger commandes_lot before update on public.commandes_livres
+    for each row execute function prive.numeroter_lot();
