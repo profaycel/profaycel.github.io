@@ -26,6 +26,8 @@
 
     const merci = document.getElementById("cmd-merci");
     const envoyer = document.getElementById("cmd-envoyer");
+    const zoneCode = document.getElementById("cmd-code");
+    const copier = document.getElementById("cmd-copier");
     const fieldset = form.querySelector(".cmd-livres");
     const qte = { 7: 0, 8: 0, 9: 0, 1: 0 };
     const t = function (texte) { return window.t ? window.t(texte) : texte; };
@@ -77,7 +79,8 @@
     document.getElementById("cmd-ok").addEventListener("click", fermer);
 
     modal.addEventListener("click", function (e) {
-        if (e.target === modal) {
+        // Après l'envoi, un toucher à côté ne ferme pas : le client doit d'abord garder son code
+        if (e.target === modal && merci.hidden) {
             fermer();
         }
     });
@@ -121,6 +124,39 @@
         toast(message, "warning");
         return null;
     }
+
+    // Code de suivi : créé ici, car un visiteur n'a pas le droit de relire sa commande dans la base
+    function nouveauCode() {
+        return Array.from(crypto.getRandomValues(new Uint8Array(4)), function (o) {
+            return o.toString(16).padStart(2, "0");
+        }).join("").toUpperCase();
+    }
+
+    function afficherCode(code) {
+        zoneCode.textContent = code;
+        copier.textContent = t("📋 Copier");
+        const suivi = document.getElementById("suivi-code");
+        if (suivi) {
+            suivi.value = code;
+        }
+    }
+
+    copier.addEventListener("click", async function () {
+        let copie = false;
+        try {
+            await navigator.clipboard.writeText(zoneCode.textContent);
+            copie = true;
+        } catch (err) {
+            // Navigateur sans presse-papiers : on sélectionne le code et on essaie l'ancienne méthode
+            window.getSelection().selectAllChildren(zoneCode);
+            copie = document.execCommand("copy");
+        }
+        if (copie) {
+            copier.textContent = t("✅ Copié");
+        } else {
+            toast("Copie impossible. Notez le code.", "warning");
+        }
+    });
 
     function lire() {
 
@@ -193,6 +229,7 @@
             return;
         }
 
+        commande.code_suivi = nouveauCode();
         envoyer.disabled = true;
 
         const { error } = await window.supabaseClient.from("commandes_livres").insert(commande);
@@ -212,6 +249,7 @@
         qte[7] = qte[8] = qte[9] = qte[1] = 0;
         afficherQte();
         form.hidden = true;
+        afficherCode(commande.code_suivi);
         merci.hidden = false;
 
     });
