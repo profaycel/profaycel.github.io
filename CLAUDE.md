@@ -52,6 +52,10 @@
     **Recherche (30/12/2026)** : carte « RECHERCHE » en haut de `commandes-admin.html` (`chercher()`) : nom en arabe ou en latin (orthographe approchée, par les consonnes), téléphone ou code de suivi, dans toutes les commandes quel que soit le statut (supprimées comprises) ; statut affiché en grand, boutons repliés sous « Actions ».
     **Pas encore récupérés (30/12/2026)** : carte sous la recherche (`afficherAttente()`) : commandes `arrivee`, `envoyee`, `non_recue` ; toucher un nom ouvre le suivi public de la Poste
     (`lienPoste()` : garder http, sans www ; le serveur ne répond que depuis la Tunisie, donc une fonction Supabase ne peut pas le lire).
+    **Cases en arabe (31/12/2026, demande de Faycel)** : `commandes-admin.html` est en arabe (sauf la fenêtre d'ajout / modification) et tient en cases fermées, une seule ouverte à la fois (`ouvrirCase()`) :
+    الطلبات, أوصلها بنفسي, لم يتسلّموا الكتاب, كتب للتحضير, الفلوس والربح ; chaque commande est une ligne à déplier. Ne pas remettre de longues listes ouvertes. Dans `admin.html`, les deux cartes « livres » restent en premier.
+    **Livraison en voiture (31/12/2026)** : `livraison_perso` = true (section 25 de `supabase/schema.sql`) : la commande sort des filtres (confirmées…) et n'est plus que dans la case « 🚗 » (`afficherVoiture()`, qui propose les clients du Grand Tunis) ;
+    « سلّمته الكتاب » la passe en `livree`, sans frais de poste dans l'argent. Le client voit toujours « confirmée » puis « livrée » dans son suivi.
     Chaque commande a un `code_suivi` (8 caractères hexadécimaux aléatoires) ; sous la promo, `#suivi` (`suivi.js`) : le client tape le code et voit l'étape
     (fonction publique `suivi_commande(code)`, qui ne renvoie que statut, date et quantités ; section 21 de `supabase/schema.sql`).
   - **Livres des élèves en présentiel (23/12/2026)** : `livres-presentiel-admin.html` (carte dans `admin.html`), pour les livres remis en main propre

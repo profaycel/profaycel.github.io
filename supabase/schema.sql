@@ -2147,3 +2147,9 @@ alter table public.commandes_livres
 -- et ignorée par suivi_commande (section 21, déjà à jour).
 -- =====================================================
 alter table public.commandes_livres add column if not exists supprimee_le timestamptz;
+
+-- =====================================================
+-- 25. COMMANDES : livraison en voiture par le professeur (31/12/2026) — déjà appliqué
+-- true = pas d'envoi par la poste (case « 🚗 » de commandes-admin.html), reste true une fois la commande livrée.
+-- =====================================================
+alter table public.commandes_livres add column if not exists livraison_perso boolean not null default false;
