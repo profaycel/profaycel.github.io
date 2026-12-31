@@ -47,6 +47,7 @@
     **Commandes par téléphone et modification (29/12/2026)** : dans `commandes-admin.html`, « ➕ Nouvelle commande par téléphone » (le client dicte, Faycel remplit ; insérée en `nouvelle` puis passée en `confirmee`,
     car la base n'accepte que `nouvelle` à la création) et « ✏️ Modifier » sur chaque commande (même fenêtre `#cm-dialogue` ; seuls les champs changés sont envoyés, `statut` et `code_suivi` ne bougent pas).
     « 📩 SMS : livre arrivé » (commandes envoyées ou arrivées) : bureau de poste pré-rempli avec la ville, puis ouverture de l'application SMS (`messageArrivee()`) ; rien n'est envoyé automatiquement.
+    « 📦 SMS: أرسلنا كتابك » (31/12/2026, commandes `envoyee` seulement) : ouvre l'application SMS avec livre, niveau(x), adresse, code et lien de suivi (`messageEnvoi()`) ; Faycel appuie lui-même sur Envoyer.
     « ✉️ Confirmation par SMS » (`messageConfirmationSms()`) : version courte du message WhatsApp, pour les clients sans WhatsApp.
     « 🗑️ Supprimer » remplit `supprimee_le` : la commande sort des comptes, de l'argent et du suivi public, et reste dans le filtre « Supprimées » (restaurer, ou supprimer définitivement ; section 24 de `supabase/schema.sql`).
     **Recherche (30/12/2026)** : carte « RECHERCHE » en haut de `commandes-admin.html` (`chercher()`) : nom en arabe ou en latin (orthographe approchée, par les consonnes), téléphone ou code de suivi, dans toutes les commandes quel que soit le statut (supprimées comprises) ; statut affiché en grand, boutons repliés sous « Actions ».
