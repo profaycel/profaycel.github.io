@@ -724,6 +724,24 @@
             </div>`;
     }
 
+    // Recherche : l'état de la commande en une phrase (demande de Faycel, 31/12/2026)
+    const PHRASES = {
+        nouvelle: "🆕 طلب جديد، لم يؤكَّد بعد",
+        etudiee: "🔎 الطلب تحت الدراسة، لم يؤكَّد بعد",
+        injoignable: "📵 لا يردّ على الهاتف، الطلب لم يؤكَّد بعد",
+        confirmee: "📞 الطلب مؤكَّد، لم يُرسل بعد",
+        envoyee: "📦 أُرسل الكتاب، وهو في الطريق",
+        arrivee: "🏤 وصل الكتاب إلى مكتب البريد، لم يتسلّمه بعد",
+        livree: "✅ تسلّم الكتاب",
+        non_recue: "📭 أُرسل الكتاب ولم يتسلّمه",
+        annulee: "✖ الطلب ملغى"
+    };
+    function phrase(c) {
+        if (c.supprimee_le) return "🗑️ طلب محذوف. قبل الحذف: " + (STATUTS[c.statut] || c.statut);
+        if (c.statut === "confirmee" && c.livraison_perso) return "🚗 الطلب مؤكَّد، ستوصله بنفسك بالسيارة";
+        return PHRASES[c.statut] || c.statut;
+    }
+
     // Une commande. « trouvee » : résultat de recherche, statut en grand et boutons repliés
     function carte(c, trouvee) {
         const livres = etiquettesLivres(c);
@@ -756,7 +774,7 @@
         const auto = c.livraison_perso ? `<span class="cm-tag voiture">🚗 بالسيارة</span>` : "";
         return (trouvee
             ? `<div class="cm-item"><h3 dir="auto">${nom}</h3>
-                <strong class="cm-tag cm-statut ${c.supprimee_le ? "supprimee" : esc(c.statut)}">${c.supprimee_le ? "🗑️ محذوفة، كانت: " : ""}${STATUTS[c.statut] || esc(c.statut)}</strong>`
+                <strong class="cm-tag cm-statut ${c.supprimee_le ? "supprimee" : esc(c.statut)}">${esc(phrase(c))}</strong>`
             : `<details class="cm-item ${esc(c.statut)}" data-ligne="c${c.id}" ${estOuverte("c" + c.id)}>
                 <summary><b dir="auto">${nom}</b> <span dir="auto">${esc(c.ville)}</span> ${statut}</summary><div class="cm-corps">`) + `
             <div class="cm-livres">${livres}${auto}
