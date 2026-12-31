@@ -55,7 +55,7 @@
     (`lienPoste()` : garder http, sans www ; le serveur ne répond que depuis la Tunisie, donc une fonction Supabase ne peut pas le lire).
     **Cases en arabe (31/12/2026, demande de Faycel)** : `commandes-admin.html` est en arabe (sauf la fenêtre d'ajout / modification) et tient en cases fermées, une seule ouverte à la fois (`ouvrirCase()`) :
     الطلبات, أوصلها بنفسي, لم يتسلّموا الكتاب, كتب للتحضير, الفلوس والربح ; chaque commande est une ligne à déplier. Ne pas remettre de longues listes ouvertes. Dans `admin.html`, les deux cartes « livres » restent en premier.
-    **Lots d'envoi (31/12/2026)** : la case « لم يتسلّموا الكتاب » est divisée en « الدفعة الأولى », « الثانية »… (colonne `lot`, section 26 de `supabase/schema.sql`), la plus ancienne d'abord, et par date de commande dans chaque lot.
+    **Lots d'envoi (31/12/2026)** : la case « لم يتسلّموا الكتاب » est divisée en « الدفعة الأولى », « الثانية »… (colonne `lot`, section 26 de `supabase/schema.sql`), la plus ancienne d'abord, et par date de commande dans chaque lot. Le filtre « 📦 أُرسلت » est divisé de la même façon (`parLots()`).
     La base numérote seule au passage en `envoyee` / `arrivee` (même jour = même lot) ; correction à la main dans « ✏️ Modifier ».
     **Livraison en voiture (31/12/2026)** : `livraison_perso` = true (section 25 de `supabase/schema.sql`) : la commande sort des filtres (confirmées…) et n'est plus que dans la case « 🚗 » (`afficherVoiture()`, qui propose les clients du Grand Tunis) ;
     « سلّمته الكتاب » la passe en `livree`, sans frais de poste dans l'argent. Le client voit toujours « confirmée » puis « livrée » dans son suivi.

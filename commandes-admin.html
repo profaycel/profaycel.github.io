@@ -130,7 +130,7 @@
         .cm-lot[open] > summary { border-bottom: 1px solid #cbd5e1; }
         .cm-lot[open] > summary::after { content: "▴"; }
         .cm-lot > summary small { font-size: 14px; font-weight: 400; color: #475569; }
-        .cm-lot > .cm-attente { margin: 8px; }
+        .cm-lot > .cm-attente, .cm-page .cm-lot > details.cm-item { margin: 8px; }
         .cm-proche { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #e2e8f0; }
         .cm-proche > div { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: #475569; }
         .cm-proche b { font-size: 1rem; color: #0c2548; }
@@ -608,7 +608,8 @@
         afficherVoiture();
 
         const vues = filtre === "supprimees" ? supprimees : commandes.filter(c => dansFiltre(c, filtre));
-        liste.innerHTML = vues.map(c => carte(c)).join("") || "<p>لا توجد طلبات هنا.</p>";
+        // « 📦 أُرسلت » : divisée par lot, comme la case « لم يتسلّموا الكتاب »
+        liste.innerHTML = (filtre === "envoyee" ? parLots(vues, "e", "في الطريق", c => carte(c)) : vues.map(c => carte(c)).join("")) || "<p>لا توجد طلبات هنا.</p>";
     }
 
     // ---------- Cases : une seule ouverte à la fois ----------
@@ -684,25 +685,30 @@
     // Le serveur ne répond que depuis la Tunisie : on ouvre la page, le site ne peut pas la lire lui-même.
     const lienPoste = code => "http://rapidposte.poste.tn/fr/Item_Events.asp?ItemId=" + encodeURIComponent(code);
 
-    // Colis envoyés mais pas encore pris : par lot d'envoi (« lot », numéroté par la base :
-    // un nouveau lot chaque jour d'envoi), du plus ancien au plus récent ; dans un lot, par date de commande
+    // Colis envoyés mais pas encore pris : par lot d'envoi
     const attente = document.getElementById("cm-attente");
     const ATTENTE = ["arrivee", "envoyee", "non_recue"];
     const RANGS = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
-    function afficherAttente() {
-        const cs = commandes.filter(c => ATTENTE.includes(c.statut)).sort((a, b) => a.created_at.localeCompare(b.created_at));
-        document.getElementById("n-attente").textContent = cs.length;
+    // Lots d'envoi (« lot », numéroté par la base : un nouveau lot chaque jour d'envoi), du plus ancien
+    // au plus récent ; dans un lot, par date de commande. « prefixe » : mémoire des lots ouverts, par liste
+    function parLots(cs, prefixe, mot, ligne) {
         const lots = [...new Set(cs.map(c => c.lot || 0))].sort((a, b) => (a || 1000) - (b || 1000));
-        attente.innerHTML = lots.map(n => {
-            const reste = cs.filter(c => (c.lot || 0) === n);
+        return lots.map(n => {
+            const reste = cs.filter(c => (c.lot || 0) === n).sort((a, b) => a.created_at.localeCompare(b.created_at));
             const total = commandes.filter(c => c.lot === n);
             const jour = total.map(c => c.envoyee_le).filter(Boolean).sort()[0];
-            return `<details class="cm-lot" data-ligne="l${n}" ${estOuverte("l" + n)}>
-                <summary>📦 ${n ? "الدفعة " + (RANGS[n] || n) : "بلا دفعة"} <span class="cm-tag arrivee">${reste.length} لم يتسلّموا</span>
+            return `<details class="cm-lot" data-ligne="${prefixe}${n}" ${estOuverte(prefixe + n)}>
+                <summary>📦 ${n ? "الدفعة " + (RANGS[n] || n) : "بلا دفعة"} <span class="cm-tag arrivee">${reste.length} ${mot}</span>
                     <small>${n ? `من ${total.length} طلب` : ""}${jour ? ` · أُرسلت <bdi dir="ltr">${new Date(jour).toLocaleDateString("fr-FR")}</bdi>` : ""}</small></summary>
-                ${reste.map(ligneAttente).join("")}
+                ${reste.map(ligne).join("")}
             </details>`;
-        }).join("") || "<p>كل الكتب المرسلة تمّ تسلّمها ✅</p>";
+        }).join("");
+    }
+
+    function afficherAttente() {
+        const cs = commandes.filter(c => ATTENTE.includes(c.statut));
+        document.getElementById("n-attente").textContent = cs.length;
+        attente.innerHTML = parLots(cs, "l", "لم يتسلّموا", ligneAttente) || "<p>كل الكتب المرسلة تمّ تسلّمها ✅</p>";
     }
 
     function ligneAttente(c) {
