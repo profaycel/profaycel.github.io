@@ -7,7 +7,7 @@
 - Ancienne adresse (avant le 20/10/2026) : `https://faycel018-del.github.io/profaycel/` — ne plus l'utiliser.
 - Dépôt GitHub : `profaycel/profaycel.github.io` (organisation `profaycel`).
 - Hébergement : GitHub Pages, publié automatiquement depuis la branche `main`
-  (2–3 minutes après chaque fusion de Pull Request).
+  (2–3 minutes après chaque fusion de Pull Request ; vérifier que « pages build and deployment » est terminé dans l'onglet Actions).
 - Les anciennes copies Netlify (`profaycel.netlify.app`, `tranquil-swan-a4ca4c`) ont été
   supprimées : ne plus les mentionner ni y publier.
 - Base de données et connexion : Supabase, projet `dmykwuyivwcprhpghbxc` (Francfort).
