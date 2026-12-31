@@ -551,15 +551,15 @@
             "الأستاذ فيصل";
     }
 
-    // SMS « nous avons envoyé votre livre » : livre, niveau(x), adresse et lien de suivi (texte validé par Faycel le 31/12/2026)
+    // SMS « nous avons envoyé votre livre » : livre, niveau(x), adresse et code de suivi (texte exact validé par Faycel le 31/12/2026)
     function messageEnvoi(c) {
-        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0).map(n => NIVEAUX_AR[n] + " × " + c["qte_" + n]).join("، ");
+        const livres = [7, 8, 9, 1].filter(n => c["qte_" + n] > 0).map(n => NIVEAUX_COURTS[n] + (c["qte_" + n] > 1 ? " × " + c["qte_" + n] : "")).join(" و");
         const lieu = [c.adresse, c.ville, c.gouvernorat === c.ville ? "" : c.gouvernorat].filter(Boolean).join("، ");
         return "مرحبا " + c.prenom + " " + c.nom + "،\n" +
-            "لقد تم إرسال كتاب «المهندس الصغير»، " + livres + "، إلى العنوان: " + lieu + " " + c.code_postal + ".\n" +
+            "لقد تم إرسال كتاب المهندس الصغير، مستوى " + livres + "، إلى العنوان: " + lieu + " " + c.code_postal + ".\n" +
             "ستصلك رسالة عند وصوله إلى مكتب البريد.\n" +
             "يمكنك متابعة حالة طلبك بالرمز " + c.code_suivi + " في الموقع:\n" +
-            "https://profaycel.github.io/index.html?suivi=" + c.code_suivi + "#suivi\n" +
+            "https://profaycel.github.io/\n" +
             "الأستاذ فيصل";
     }
 
